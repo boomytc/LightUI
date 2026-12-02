@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import { Check, ChevronRight, Search } from "lucide-react";
-import { cn } from "../lib/utils";
+import { cn, pick, type Locale } from "@lightui/study-kit";
 import { TONE_CLASS, type MenuNode } from "../lib/menu-data";
-import { pick, type Locale } from "../lib/site-locale";
 import type { AimDecision, LevelSlice } from "./types";
 import "./intent.css";
 

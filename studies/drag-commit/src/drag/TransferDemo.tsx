@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { dropzoneHit, insertIndexY, transferItem, type SlotBox } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import type { StageLock } from "../lib/stage-query";
-import { cn } from "../lib/utils";
 import { KINDS } from "../lib/kinds";
 import { QUEUE_SEED, TODAY_SEED, type Task } from "./fixtures";
 import { Btn, CardFace, DemoShell, useCommitFlash } from "./Frame";

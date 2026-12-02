@@ -12,8 +12,7 @@ import {
   pickDate,
   type Day,
 } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, useLocale } from "@lightui/study-kit";
 import { Phone, PhoneButton } from "./Frame";
 
 const WEEKDAYS = {

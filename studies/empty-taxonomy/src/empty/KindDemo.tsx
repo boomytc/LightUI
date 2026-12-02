@@ -6,8 +6,7 @@ import {
   visibleCustomers,
   type KindId,
 } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import {
   causeOf,
   reduceWorkspace,

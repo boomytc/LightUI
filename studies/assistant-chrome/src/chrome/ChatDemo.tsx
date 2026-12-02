@@ -3,8 +3,7 @@ import { Send } from "lucide-react";
 import { CHAT_SEED } from "../lib/fixtures";
 import { KINDS } from "../lib/kinds";
 import { shouldSendOnEnter } from "../lib/machines";
-import { pick, readLocale, useLocale, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, readLocale, useLocale, type Locale } from "@lightui/study-kit";
 import { Window } from "./Frame";
 
 type Msg = { id: string; role: "user" | "assistant"; content: string };

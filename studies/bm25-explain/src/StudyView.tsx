@@ -5,10 +5,9 @@ import { DocPanel } from "./components/DocPanel.tsx";
 import { PipelineView } from "./components/PipelineView.tsx";
 import { QueryDock } from "./components/QueryDock.tsx";
 import { ScoreView } from "./components/ScoreView.tsx";
-import { useLocale } from "./lib/site-locale.ts";
+import { cn, useLocale } from "@lightui/study-kit";
 import type { TabId } from "./lib/store.ts";
 import { useLabStore } from "./lib/store.ts";
-import { cn } from "./lib/utils.ts";
 import "./bm25/bm25.css";
 
 const TABS: { id: TabId; labelZh: string; labelEn: string }[] = [

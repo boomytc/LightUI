@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { filled, weight, type KindId } from "../lib/machines";
-import { cn } from "../lib/utils";
+import { cn } from "@lightui/study-kit";
 
 export type ButtonSkin = "round" | "pill";
 

@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import { PANEL_CODE, PANEL_PATCH } from "../lib/fixtures";
 import { KINDS } from "../lib/kinds";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { Btn, Window } from "./Frame";
 
 type Range = { from: number; to: number };

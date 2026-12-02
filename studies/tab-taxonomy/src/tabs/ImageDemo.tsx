@@ -1,8 +1,7 @@
 import { useTabs } from "./useTabs";
 import { useState } from "react";
 import { ROOMS, type RoomId } from "../lib/fixtures";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { Window } from "./Frame";
 
 export function ImageDemo({

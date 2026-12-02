@@ -1,7 +1,6 @@
-import { useLocale } from "../lib/site-locale.ts";
+import { cn, useLocale } from "@lightui/study-kit";
 import { useLabStore } from "../lib/store.ts";
 import type { LabDocument, RankedHit } from "../lib/bm25/types.ts";
-import { cn } from "../lib/utils.ts";
 
 export function HitList({
   hits,

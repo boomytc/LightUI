@@ -22,9 +22,7 @@ import {
   type MorphBox,
   type ReverseStage,
 } from "../lib/machines";
-import { loc, pick, useLocale, type Locale } from "../lib/site-locale";
-import { useReducedMotion } from "../lib/use-reduced-motion";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, useLocale, useReducedMotion, type Locale } from "@lightui/study-kit";
 import { ComparePane, DemoShell } from "./Frame";
 import "./morph.css";
 

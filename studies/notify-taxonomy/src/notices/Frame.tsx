@@ -1,7 +1,7 @@
 import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { badgeLabel, hideBadge } from "../lib/machines";
 import { usePresence } from "../lib/use-presence";
-import { cn } from "../lib/utils";
+import { cn } from "@lightui/study-kit";
 
 export function Frame({
   title,

@@ -22,7 +22,8 @@ From workspace root: `make dev`.
   (`src/lib/graph.ts`) and shown at `/graph`. Do not keep a second map.
 - Study playgrounds stay in `studies/<slug>/`. Writing stays in `writing/`.
 - Generative UI components stay in `products/genui/`. Import that package
-  only as `@lightui/genui`.
+  only as `@lightui/genui`. Shared study helpers stay in `shared/study-kit/`;
+  import them only as `@lightui/study-kit`.
 - Tokens come from `design/tokens.css`.
 - Bind to `127.0.0.1`.
 - Keep routing in `src/lib/nav.ts`.

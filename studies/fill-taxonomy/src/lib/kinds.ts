@@ -1,4 +1,4 @@
-import { loc, type Locale, type Localized } from "./site-locale";
+import { loc, type Locale, type Localized } from "@lightui/study-kit";
 import {
   hintKind,
   type DutyId,

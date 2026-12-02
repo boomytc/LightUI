@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { seekTop } from "../lib/machines";
-import type { Locale } from "../lib/site-locale";
+import type { Locale } from "@lightui/study-kit";
 
 export function CueHint({
   viewportRef,

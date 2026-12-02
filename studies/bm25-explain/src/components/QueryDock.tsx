@@ -1,9 +1,8 @@
 import { useRef } from "react";
 import { Search } from "lucide-react";
 import { PRESET_QUERIES } from "../lib/bm25/corpus.ts";
-import { useLocale } from "../lib/site-locale.ts";
+import { cn, useLocale } from "@lightui/study-kit";
 import { useLabStore } from "../lib/store.ts";
-import { cn } from "../lib/utils.ts";
 
 export function QueryDock() {
   const locale = useLocale();

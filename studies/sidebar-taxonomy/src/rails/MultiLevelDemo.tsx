@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { BarChart3, ChevronDown, Home, Megaphone, Package, ShoppingBag, Users } from "lucide-react";
 import { defaultChild, toggleBranch } from "../lib/accordion";
-import { loc, pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, useLocale } from "@lightui/study-kit";
 import { Frame } from "./Frame";
 
 const TREE = [

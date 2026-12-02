@@ -2,8 +2,7 @@ import { useRef, useState } from "react";
 import { Check, ChevronDown, X } from "lucide-react";
 import { SKILL_MAX, SKILLS } from "../lib/fixtures";
 import { clearMulti, isBlocked, removeMulti, toggleMulti } from "../lib/multi-select";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { FieldLabel, Frame, TriggerButton } from "./Frame";
 import { Popover } from "./Popover";
 

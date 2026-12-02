@@ -1,4 +1,4 @@
-import { loc, pick, type Locale, type Localized } from "./site-locale";
+import { loc, pick, type Locale, type Localized } from "@lightui/study-kit";
 import type { DrillNode } from "./machines";
 
 export const DAY_COUNT = 30;

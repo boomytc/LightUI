@@ -1,7 +1,6 @@
 import { CLOSE_LABEL, COMMIT_MODELS, closeOf, commitOf } from "../lib/commit";
 import { KINDS, type KindId } from "../lib/kinds";
-import { pick, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, type Locale } from "@lightui/study-kit";
 import "./dropdown.css";
 
 export function CommitRail({

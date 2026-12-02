@@ -1,7 +1,7 @@
 import { PullIndicator } from "./playground/PullIndicator";
 import { readStageQuery } from "./lib/stage-query";
-import { useLocale } from "./lib/site-locale";
-import { cn, INITIAL_NEWS } from "./lib/utils";
+import { cn, useLocale } from "@lightui/study-kit";
+import { INITIAL_NEWS } from "./lib/utils";
 
 export function StageView() {
   const locale = useLocale();

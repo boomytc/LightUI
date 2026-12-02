@@ -9,8 +9,7 @@ import {
   type EmptyCause,
   type FilterId,
 } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import type { WorkspaceAction, WorkspaceState } from "../lib/workspace";
 import { Composer } from "./Composer";
 

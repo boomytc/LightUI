@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { SlingTrack } from "./SlingTrack";
 import { DEMO_VALUE, type SlingKind } from "./lib/machines";
-import { loc, pick, useLocale, type Localized } from "./lib/site-locale";
+import { loc, pick, useLocale, type Localized } from "@lightui/study-kit";
 
 const KINDS: { id: SlingKind; label: Localized; hint: Localized }[] = [
   {

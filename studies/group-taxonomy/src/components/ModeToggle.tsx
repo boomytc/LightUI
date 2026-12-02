@@ -1,5 +1,5 @@
 import type { GroupMode } from "../lib/machines.js";
-import { useLocale } from "../lib/site-locale.js";
+import { useLocale } from "@lightui/study-kit";
 
 export function ModeToggle({
   mode,

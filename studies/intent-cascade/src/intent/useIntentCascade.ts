@@ -10,7 +10,7 @@ import {
 } from "../lib/geometry";
 import { leadingEdge, visualTriangle } from "../lib/pin";
 import type { MenuNode } from "../lib/menu-data";
-import type { Locale } from "../lib/site-locale";
+import type { Locale } from "@lightui/study-kit";
 import type { AimBand, AimDecision, CascadeState, PointerKind } from "./types";
 import { childrenOf, levelsFrom } from "./levels";
 

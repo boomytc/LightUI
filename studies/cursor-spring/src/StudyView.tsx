@@ -17,7 +17,7 @@ import {
   type TrailPoint,
   type Vec2,
 } from "./lib/machines";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import "./cursor-spring.css";
 
 const SPRING_SPACING = 7;

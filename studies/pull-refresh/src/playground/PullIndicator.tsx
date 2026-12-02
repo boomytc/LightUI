@@ -4,8 +4,7 @@ import {
   isThresholdMet,
   pullProgress,
 } from "../lib/machines";
-import { pick, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, type Locale } from "@lightui/study-kit";
 import "./playground.css";
 
 export function PullIndicator({

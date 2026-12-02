@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Inbox } from "lucide-react";
 import { dropzoneHit } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import type { StageLock } from "../lib/stage-query";
-import { cn } from "../lib/utils";
 import { KINDS } from "../lib/kinds";
 import { CHIPS, type Chip } from "./fixtures";
 import { Btn, ChipFace, DemoShell, useCommitFlash } from "./Frame";

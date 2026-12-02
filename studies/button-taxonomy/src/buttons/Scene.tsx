@@ -1,8 +1,7 @@
 import { TRIO, WRONG_BAR } from "../lib/fixtures";
 import { WEIGHT_LABEL } from "../lib/kinds";
 import { primaryCount, tooManyPrimaries, weight, type KindId } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { ActionButton, Window, type ButtonSkin } from "./Frame";
 import "./button.css";
 

@@ -17,7 +17,7 @@ import {
   type Point,
   type RevealKind,
 } from "./lib/machines";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import "./cone-reveal.css";
 
 const BULLET = "•";

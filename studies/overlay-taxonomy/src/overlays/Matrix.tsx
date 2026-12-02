@@ -7,8 +7,7 @@ import {
   type Interrupt,
 } from "../lib/machines";
 import { KINDS, type KindId, type KindMeta } from "../lib/kinds";
-import { loc, pick, type Locale, type Localized } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, type Locale, type Localized } from "@lightui/study-kit";
 import "./overlay.css";
 
 const ROWS: Interrupt[] = ["block", "weak", "none"];

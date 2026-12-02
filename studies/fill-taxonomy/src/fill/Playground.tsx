@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { KINDS, PHASES, type KindId } from "../lib/kinds";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale, type Locale } from "@lightui/study-kit";
 import { dutiesIn, phaseOf, type StageState } from "../lib/machines";
 import { Window } from "./Frame";
 import { DutyScene } from "./Scenes";

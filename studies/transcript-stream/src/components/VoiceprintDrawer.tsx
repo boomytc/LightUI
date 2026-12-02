@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import type { SpeakerProfile } from "../lib/types";
 import { getSpeakerTheme } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 
 interface VoiceprintDrawerProps {
   speakers: SpeakerProfile[];

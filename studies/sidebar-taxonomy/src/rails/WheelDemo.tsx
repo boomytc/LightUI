@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { loc, pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, useLocale } from "@lightui/study-kit";
 import { shouldStepWheel, stepIndex, wheelOffset, wheelVisual } from "../lib/wheel";
 import { Frame } from "./Frame";
 

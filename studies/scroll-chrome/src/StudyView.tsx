@@ -1,6 +1,6 @@
 import { Playground } from "./chrome/Playground";
 import { buildSnippet } from "./lib/machines";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 
 export function StudyView() {
   const locale = useLocale();

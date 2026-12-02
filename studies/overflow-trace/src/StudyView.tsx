@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Fixture } from "./Fixture";
 import type { Mode } from "./lib/machines";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 
 export function StudyView() {
   const en = useLocale() === "en";

@@ -3,7 +3,7 @@ import { catalogFromRegistry } from "../lib/catalog";
 import { hostExplanation } from "../lib/explain";
 import { componentNames, paintSurface, routeBuffer } from "../lib/machines";
 import { DEGRADE_CASES, PARTIAL_STEPS, degradeById, type DegradeId } from "../lib/samples";
-import { pick, type Locale } from "../lib/site-locale";
+import { pick, type Locale } from "@lightui/study-kit";
 import { SurfacePane } from "./SurfacePane";
 
 export function DegradeBoard({ locale, lock }: { locale: Locale; lock?: string }) {

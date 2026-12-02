@@ -9,8 +9,7 @@ import {
   type KindId,
   type StageState,
 } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 
 export function SpellFigure({ id, state }: { id: KindId; state: StageState }) {
   switch (id) {

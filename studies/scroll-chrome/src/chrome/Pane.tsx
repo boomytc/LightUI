@@ -14,8 +14,7 @@ import {
   type KindId,
   type StageState,
 } from "../lib/machines";
-import { pick, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, type Locale } from "@lightui/study-kit";
 import { CueHint } from "./CueHint";
 import { TrackRail } from "./TrackRail";
 import "../scroll.css";

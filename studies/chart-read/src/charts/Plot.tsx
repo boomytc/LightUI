@@ -31,8 +31,7 @@ import {
   type BrushState,
   type KindId,
 } from "../lib/machines";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale, type Locale } from "@lightui/study-kit";
 
 export const PLOT = { w: 600, h: 228, x0: 42, x1: 586, y0: 16, y1: 186 };
 

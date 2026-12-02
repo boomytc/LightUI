@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { LINKS } from "../lib/fixtures";
-import { pick, useLocale } from "../lib/site-locale";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { nextShrunk } from "../lib/shrink";
-import { cn } from "../lib/utils";
 import { FakeCards, FakeLines, Frame } from "./Frame";
 
 export function ShrinkDemo() {

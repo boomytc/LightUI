@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { loc, pick, useLocale } from "../lib/site-locale";
+import { cn, loc, pick, useLocale } from "@lightui/study-kit";
 import { beginJump, pickActive } from "../lib/spy";
-import { cn } from "../lib/utils";
 import { FakeCards, FakeLines, Frame } from "./Frame";
 
 const SECTIONS = [

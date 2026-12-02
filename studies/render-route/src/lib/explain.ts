@@ -1,5 +1,5 @@
 import type { RouteResult, SchemaError } from "./machines";
-import type { Locale } from "./site-locale";
+import type { Locale } from "@lightui/study-kit";
 
 export function hostExplanation(
   result: RouteResult,

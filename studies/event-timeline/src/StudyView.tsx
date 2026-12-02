@@ -2,7 +2,7 @@ import { useEffect, useReducer, useState } from "react";
 import { Timeline } from "./Timeline";
 import { EVENTS } from "./lib/fixtures";
 import { initialState, transition } from "./lib/machines";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 
 export function StudyView() {
   const en = useLocale() === "en";

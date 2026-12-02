@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { GripVertical } from "lucide-react";
 import { MODULAR_CARDS } from "../lib/fixtures";
 import { moveModule } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
+import { pick, useLocale } from "@lightui/study-kit";
 export function ModularPage() {
   const locale = useLocale();
   const [order, setOrder] = useState(() =>

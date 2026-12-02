@@ -11,8 +11,7 @@ import {
   type ControlId,
 } from "../lib/machines";
 import { KINDS } from "../lib/kinds";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale, type Locale } from "@lightui/study-kit";
 
 export function trailFor(answers: Answers, locale: Locale): string[] {
   const parts: string[] = [];

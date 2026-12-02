@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { KINDS, type KindId } from "../lib/kinds";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
+import { pick, useLocale, type Locale } from "@lightui/study-kit";
 import { CardDemo } from "./CardDemo";
 import { ChevronDemo } from "./ChevronDemo";
 import { FolderDemo } from "./FolderDemo";

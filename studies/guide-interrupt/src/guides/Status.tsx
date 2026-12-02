@@ -7,8 +7,7 @@ import {
   type Hotspot,
   type KindId,
 } from "../lib/machines";
-import { loc, pick, type Locale, type Localized } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, type Locale, type Localized } from "@lightui/study-kit";
 import type { TargetId } from "./Workbench";
 
 const WHEN: Record<KindId, Localized> = {

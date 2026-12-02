@@ -13,8 +13,7 @@ import {
   type DateRange,
   type Day,
 } from "../lib/date-range";
-import { useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, useLocale } from "@lightui/study-kit";
 import { FieldLabel, Frame, TriggerButton } from "./Frame";
 import { Popover } from "./Popover";
 

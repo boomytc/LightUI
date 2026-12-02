@@ -2,8 +2,7 @@ import { useTabs } from "./useTabs";
 import { useState } from "react";
 import { CARD_INVITES, CARD_MEMBERS, CARD_ROLES, CARD_TABS } from "../lib/fixtures";
 import { cardPanelRadius } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { TableHead, TableRow, Window } from "./Frame";
 
 const RADIUS = 16;

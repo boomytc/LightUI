@@ -8,9 +8,8 @@ import {
   saturationBreakdown,
   topContribution,
 } from "../lib/bm25/explain.ts";
-import { useLocale } from "../lib/site-locale.ts";
+import { cn, useLocale } from "@lightui/study-kit";
 import { useBundle, useLabStore } from "../lib/store.ts";
-import { cn } from "../lib/utils.ts";
 
 export function ScoreView() {
   const locale = useLocale();

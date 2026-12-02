@@ -5,7 +5,7 @@ import {
   DEMO_SECRET,
   type RevealKind,
 } from "./lib/machines";
-import { loc, pick, useLocale, type Localized } from "./lib/site-locale";
+import { loc, pick, useLocale, type Localized } from "@lightui/study-kit";
 import "./cone-reveal.css";
 
 const KINDS: { id: RevealKind; label: Localized; hint: Localized }[] = [

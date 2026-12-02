@@ -2,9 +2,8 @@ import { useState } from "react";
 import { Info, X } from "lucide-react";
 import { TEAM } from "../lib/fixtures";
 import { stageOn } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { usePresence } from "../lib/use-presence";
-import { cn } from "../lib/utils";
 import { Action, AppNav, Frame, Stat } from "./Frame";
 
 type PageId = "desk" | "stats" | "team";

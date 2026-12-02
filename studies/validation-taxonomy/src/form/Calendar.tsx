@@ -1,7 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { monthCells, shiftMonth, type MonthCell } from "../lib/machines";
-import { pick, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, type Locale } from "@lightui/study-kit";
 
 const WEEKDAYS = {
   zh: ["一", "二", "三", "四", "五", "六", "日"],

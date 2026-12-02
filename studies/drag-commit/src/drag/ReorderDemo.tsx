@@ -5,9 +5,8 @@ import {
   moveItem,
   type SlotBox,
 } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import type { StageLock } from "../lib/stage-query";
-import { cn } from "../lib/utils";
 import { KINDS } from "../lib/kinds";
 import { TASKS, type Task } from "./fixtures";
 import { Btn, CardFace, DemoShell, useCommitFlash } from "./Frame";

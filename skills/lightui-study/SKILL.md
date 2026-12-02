@@ -41,17 +41,24 @@ Do not invent a second copy of these rules. Follow the files:
    `src/StageView.tsx` (one kind, one locked state, no chrome).
    `StudyView` follows the question — not a mandatory seven-kind
    switcher. Stage query is per-study; do not force `closed|open` on
-   ideas that are not open/closed widgets. Standalone chrome stays in
-   `src/App.tsx` only (`?stage=1` mounts the stage).
-5. Relative imports only. Tokens from `design/tokens.css`. Bind
-   `127.0.0.1`. Give the study its own port (lab is 5173; next free is
-   in `docs/conventions.md`).
+   ideas that are not open/closed widgets. Standalone entry lives in
+   `src/main.tsx` calling `mountStudy(slug, StudyView, StageView)` from
+   `@lightui/study-kit` (`?stage` / `?stage=1` mounts the stage; do not add
+   a per-study `src/App.tsx`).
+5. Use relative imports inside the study, plus the public entries
+   `@lightui/study-kit` (shell, locale, reduced-motion, `cn`) and
+   `@lightui/genui` when needed — no `@/` aliases or deep workspace paths.
+   Tokens from `design/tokens.css`. Configure `vite.config.ts` via
+   `scripts/study-vite.mjs` (binds `127.0.0.1`) and extend
+   `../../tsconfig.study.json` in `tsconfig.json`. Give the study its own
+   port (lab is 5173; next free is in `docs/conventions.md`).
 6. Do not add the study to a catalog array. Discovery is `import.meta.glob`.
    Set `category` on `study.json`. Do update the after-add files listed in
    `docs/conventions.md` (port, `scripts/capture-stage.py` `SHOTS`).
 7. Run `make catalog`. For a new study or workspace change, run
-   `make typecheck` and `make build` to check lab integration. For a local
-   change, use the affected workspace's typecheck or build as needed.
+   `make typecheck`, `make test`, and `make build` to check lab integration
+   and workspace invariants. For a local change, use the affected
+   workspace's typecheck or build as needed.
 8. Open `/studies` and `/s/<slug>`. Exercise the interaction, not just a
    screenshot. Check the 理念 tab renders `idea.md`. Confirm the category
    chip. If the source was a sandbox, move
@@ -77,12 +84,14 @@ it as the study.
 3. Write `idea.md` from that rule before scaffolding UI. Optional
    `idea.en.md` — the lab glob-loads it and falls back to `idea.md`.
 4. Scaffold `studies/<slug>/` by copying a recent neighbor’s shell
-   (`package.json`, `vite.config.ts`, `tsconfig.json`, `index.html`,
-   `src/main.tsx`, `src/App.tsx`, `src/lib/stage-query.ts`). Bind the
+   (`package.json`, `vite.config.ts` using `scripts/study-vite.mjs`,
+   `tsconfig.json` extending `../../tsconfig.study.json`, `index.html`,
+   `src/main.tsx` calling `mountStudy`, `src/lib/stage-query.ts`). Bind the
    **Next free** port from `docs/conventions.md`. Rewrite the core into
-   `src/lib/machines.ts` (pure, DOM-free) and the playground. Relative
-   imports. Tokens from `design/tokens.css`. `StageView` locks one
-   state, sets `data-stage="fixture"`, and aliases `kind` / `state`
+   `src/lib/machines.ts` (pure, DOM-free) and the playground. Use relative
+   imports for study-local files plus `@lightui/study-kit` (and
+   `@lightui/genui` if needed). Tokens from `design/tokens.css`. `StageView`
+   locks one state, sets `data-stage="fixture"`, and aliases `kind` / `state`
    query params (`scripts/capture-stage.py` always sends those).
 5. Leave behind: auth, neon, PWA, preview bridges, app-data, routers,
    server, scripts, `public/__grok`, screenshots, artifacts,

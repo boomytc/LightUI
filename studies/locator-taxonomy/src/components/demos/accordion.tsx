@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { useLayoutEffect, useState } from "react";
 import { useLocatorCopy, useReportLocator } from "../../lib/feedback";
-import { cn } from "../../lib/utils";
+import { cn } from "@lightui/study-kit";
 
 const FAQS = [
   {

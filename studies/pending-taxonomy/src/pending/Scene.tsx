@@ -1,8 +1,7 @@
 import { Inbox } from "lucide-react";
 import { BRIEFS, EMPTY_COPY, type Brief } from "../lib/fixtures";
 import { hasAction, shimmerMotion } from "../lib/machines";
-import { pick, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, type Locale } from "@lightui/study-kit";
 
 export function BoneList({
   briefs = BRIEFS,

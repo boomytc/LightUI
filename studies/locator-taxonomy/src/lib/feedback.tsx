@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { useLocale } from "./site-locale";
+import { useLocale } from "@lightui/study-kit";
 
 export type LocatorSignal = {
   metric: string;

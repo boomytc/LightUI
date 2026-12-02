@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { Check, TriangleAlert } from "lucide-react";
 import { stageOn } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
+import { cn, useLocale } from "@lightui/study-kit";
 import { usePresence } from "../lib/use-presence";
-import { cn } from "../lib/utils";
 import { Action, AppNav, AvatarMark, Frame } from "./Frame";
 
 export function AlertDemo({ state }: { state?: string } = {}) {

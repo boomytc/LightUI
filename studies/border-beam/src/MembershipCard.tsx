@@ -7,7 +7,7 @@ import {
   type KindId,
   type StageState,
 } from "./lib/machines";
-import { pick, type Locale } from "./lib/site-locale";
+import { pick, type Locale } from "@lightui/study-kit";
 import "./beam.css";
 
 export function MembershipCard({

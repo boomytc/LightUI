@@ -9,7 +9,7 @@ import {
   type SlideState,
 } from "./lib/machines";
 import { readStageQuery } from "./lib/stage-query";
-import { loc, pick, useLocale } from "./lib/site-locale";
+import { loc, pick, useLocale } from "@lightui/study-kit";
 import "./slide.css";
 
 export function StageView() {

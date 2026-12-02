@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PLUGIN_ACTIONS, PLUGIN_DOC, PLUGIN_FAKE, type PluginAction } from "../lib/fixtures";
 import { KINDS } from "../lib/kinds";
-import { pick, useLocale } from "../lib/site-locale";
+import { pick, useLocale } from "@lightui/study-kit";
 import { Window } from "./Frame";
 
 type Toolbar = {

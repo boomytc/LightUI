@@ -1,4 +1,4 @@
-import { loc, pick, type Locale, type Localized } from "./site-locale";
+import { loc, pick, type Locale, type Localized } from "@lightui/study-kit";
 import { shiftISO, type Card } from "./machines";
 
 export type FixtureSeed = {

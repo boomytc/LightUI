@@ -19,6 +19,8 @@ Read `AGENTS.md` first.
 | New idea, extract/replicate an interaction, change a playground | `studies/<slug>/` and follow **lightui-study** |
 | Catalog home, study frame, site chrome, routing | `products/lab/` and follow **lightui-lab** |
 | Generative UI component, registry, or agent contract | `products/genui/` (read its `AGENTS.md`) |
+| Shared study shell, locale, reduced-motion, `cn` helpers | `shared/study-kit/` (import only as `@lightui/study-kit`) |
+| Property-based tests and invariant regression suite | `tests/` (`make test`) |
 | Public note | `writing/notes/` (`docs/writing.md`) |
 | Color, type, radius, shadow | `design/tokens.css` |
 | Index / how-to | `docs/catalog.md`, `docs/conventions.md`, `docs/study-contract.md` |
@@ -28,8 +30,11 @@ Read `AGENTS.md` first.
 Root `package.json` is workspaces only. Do not add app `src/` at repo root.
 Do not create empty study folders. Deliverable generative-UI components live
 only in `products/genui/`. Do not start a component library anywhere else.
-`products/genui` does not import studies or lab. Studies and lab import
-`@lightui/genui` only. The agent contract is `products/genui/contract/` (v0).
+`products/genui` does not import `studies/*`, `products/lab`, or
+`shared/study-kit`. Studies and lab may import only the public entries
+`@lightui/genui` and `@lightui/study-kit`, and nothing deeper.
+`shared/study-kit` does not import `studies/*` or `products/lab`. The agent
+contract is `products/genui/contract/` (v0).
 
 ## Default commands
 
@@ -37,6 +42,8 @@ only in `products/genui/`. Do not start a component library anywhere else.
 make install
 make catalog
 make typecheck
+make test
+make bench
 make build
 make dev                 # lab at http://127.0.0.1:5173/
 make dev-study STUDY=<slug>

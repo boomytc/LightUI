@@ -8,8 +8,7 @@ import {
   type ControlId,
 } from "../lib/machines";
 import { KINDS, type KindId, type KindMeta } from "../lib/kinds";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale, type Locale } from "@lightui/study-kit";
 import { CheckboxDemo } from "./CheckboxDemo";
 import { Chooser, trailFor } from "./Chooser";
 import { ComboboxDemo } from "./ComboboxDemo";

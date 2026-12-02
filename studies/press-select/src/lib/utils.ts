@@ -1,7 +1,3 @@
-export function cn(...classes: (string | boolean | undefined | null)[]): string {
-  return classes.filter(Boolean).join(" ");
-}
-
 export type FileKind = "design" | "doc" | "deck" | "sheet" | "data" | "image" | "archive";
 
 export type SampleFile = {

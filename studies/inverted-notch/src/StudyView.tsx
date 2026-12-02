@@ -1,5 +1,5 @@
 import { prettyShapeCss } from "./lib/geometry";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import { Playground } from "./Playground";
 
 export function StudyView() {

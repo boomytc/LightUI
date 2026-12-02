@@ -20,7 +20,7 @@ import {
   type ThrowPrediction,
   type Vec,
 } from "./lib/machines";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import "./sling-throw.css";
 
 type TrackGeom = { minX: number; maxX: number; y: number };

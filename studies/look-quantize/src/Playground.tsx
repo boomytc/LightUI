@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { LookCanvas, type LookSample } from "./LookCanvas";
 import { PITCH_ROWS, YAW_COLS } from "./lib/look";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import "./look.css";
 
 const INITIAL: LookSample = {

@@ -2,8 +2,7 @@ import { useState } from "react";
 import { Check } from "lucide-react";
 import { INTEREST_MAX, INTERESTS } from "../lib/fixtures";
 import { isCapped, toggleCapped } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { Frame } from "./Frame";
 
 export function CheckboxDemo({ state }: { state?: string } = {}) {

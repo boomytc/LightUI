@@ -2,9 +2,8 @@ import { useState } from "react";
 import { Bell, Mail, MessageSquare } from "lucide-react";
 import { INITIAL_INBOX, type InboxItem } from "../lib/fixtures";
 import { stageOn } from "../lib/machines";
-import { loc, pick, useLocale } from "../lib/site-locale";
+import { cn, loc, pick, useLocale } from "@lightui/study-kit";
 import { usePresence } from "../lib/use-presence";
-import { cn } from "../lib/utils";
 import { Action, AppNav, AvatarMark, Frame, Ghost, IconBtn, Stat } from "./Frame";
 
 export function InboxDemo({ state }: { state?: string } = {}) {

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { KindId } from "../lib/kinds";
-import { cn } from "../lib/utils";
+import { cn } from "@lightui/study-kit";
 
 export function Window({
   title,

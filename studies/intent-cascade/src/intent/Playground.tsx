@@ -1,8 +1,7 @@
 import { useRef, useState } from "react";
 import { RotateCcw, X } from "lucide-react";
 import { collectPathLabels, FILTER_TREE, findNode, type MenuNode } from "../lib/menu-data";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { CascadeMenu } from "./CascadeMenu";
 import { SpecCard } from "./SpecCard";
 import { TriangleOverlay } from "./TriangleOverlay";

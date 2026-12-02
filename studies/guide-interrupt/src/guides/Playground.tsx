@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { KINDS, type KindId } from "../lib/kinds";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale, type Locale } from "@lightui/study-kit";
 import { GuideScene } from "./Scene";
 import { advanceVerb } from "./Status";
 import "./guide.css";

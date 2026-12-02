@@ -3,7 +3,8 @@ import { useLayoutEffect, useRef } from "react";
 import { useLocatorCopy, useReportLocator } from "../../lib/feedback";
 import { DEFAULT_BACK_TO_TOP_THRESHOLD, shouldShowBackToTop } from "../../lib/machines";
 import { useContainerScroll } from "../../lib/use-container-scroll";
-import { cn, smoothScrollTo } from "../../lib/utils";
+import { cn } from "@lightui/study-kit";
+import { smoothScrollTo } from "../../lib/utils";
 
 const SECTIONS = [
   {

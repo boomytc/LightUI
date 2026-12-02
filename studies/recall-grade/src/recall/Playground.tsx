@@ -12,7 +12,7 @@ import {
   type Face,
   type Grade,
 } from "../lib/machines";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
+import { pick, useLocale, type Locale } from "@lightui/study-kit";
 import { Deck, type LastCommit, type RecallLayout } from "./Deck";
 import { Well } from "./Frame";
 

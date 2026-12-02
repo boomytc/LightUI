@@ -20,7 +20,7 @@ import {
   UserRound,
   Zap,
 } from "lucide-react";
-import { loc, pick, type Locale, type Localized } from "./site-locale";
+import { loc, pick, type Locale, type Localized } from "@lightui/study-kit";
 
 export type MenuNode = {
   id: string;

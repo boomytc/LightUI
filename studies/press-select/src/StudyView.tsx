@@ -10,8 +10,8 @@ import {
   toggleSelection,
   type GestureVerdict,
 } from "./lib/machines";
-import { pick, useLocale } from "./lib/site-locale";
-import { cn, SAMPLE_FILES } from "./lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
+import { SAMPLE_FILES } from "./lib/utils";
 import { FilesPhone } from "./press/FilesPhone";
 import "./press.css";
 

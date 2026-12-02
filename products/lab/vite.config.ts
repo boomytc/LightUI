@@ -40,6 +40,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.join(root, "src"),
+      "@lightui/study-kit": path.join(workspace, "shared/study-kit/index.ts"),
     },
     dedupe: ["react", "react-dom"],
   },

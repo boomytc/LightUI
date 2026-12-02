@@ -118,7 +118,8 @@ that neighbor's `updated`. Set `asks` (the question) and `links`
 Agent-facing components, the registry, and the versioned contract live in
 `products/genui/` (`@lightui/genui`). They are not studies.
 
-- `products/genui` does not import `studies/*` or `products/lab`.
+- `products/genui` does not import `studies/*`, `products/lab`, or
+  `shared/study-kit`.
 - Studies and the lab import it only through `@lightui/genui`
   (`src/index.ts`). Deep paths are rejected by `npm run typecheck` and
   `npm run build`.
@@ -160,8 +161,15 @@ Agent-facing components, the registry, and the versioned contract live in
   `5235` overflow-trace,
   `5236` event-timeline.
   Next free: `5237`.
-- Use **relative imports** inside the study. The lab compiles `StudyView`
-  and `StageView` from outside the study root.
+- Use **relative imports** for study-local files, and import shared
+  workspace helpers only through `@lightui/study-kit` (shell, locale,
+  reduced-motion, `cn`) and `@lightui/genui` when needed. The lab compiles
+  `StudyView` and `StageView` from outside the study root, so study-local
+  `@/` aliases and deep workspace paths are disallowed.
+- Configure `vite.config.ts` via `scripts/study-vite.mjs` (bound to
+  `127.0.0.1`), extend `../../tsconfig.study.json` in `tsconfig.json`, and
+  mount standalone mode in `src/main.tsx` with `mountStudy` from
+  `@lightui/study-kit` (do not add a per-study `src/App.tsx`).
 - Import visual tokens from `design/tokens.css`. Do not fork the palette.
 - Keep demo fixtures next to the playground. Do not import another study.
 - A shared generative-UI component belongs in `products/genui/`. Any other
@@ -185,7 +193,8 @@ Then:
 
 ```bash
 make catalog
-make typecheck     # includes catalog-check
+make typecheck     # includes catalog-check, DAG, boundaries, and GenUI contract checks
+make test          # property-based and invariant regression tests
 make build
 make dev
 ```

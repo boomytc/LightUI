@@ -1,5 +1,5 @@
 import type { KindId } from "./kinds";
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 import { expandKind, occupyPx, overlayPx } from "./space";
 
 export type LaneId = "occupy" | "layer";

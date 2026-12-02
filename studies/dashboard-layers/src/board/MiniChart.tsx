@@ -7,7 +7,7 @@ import {
   windowChange,
   type Period,
 } from "../lib/trend";
-import { pick, type Locale } from "../lib/site-locale";
+import { pick, type Locale } from "@lightui/study-kit";
 
 export function MiniChart({
   kpi,

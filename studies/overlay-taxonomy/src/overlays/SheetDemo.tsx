@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Copy, ImageDown, MessageSquare } from "lucide-react";
-import { pick, useLocale } from "../lib/site-locale";
+import { pick, useLocale } from "@lightui/study-kit";
 import { Btn, DemoShell } from "./Frame";
 import { Sheet } from "./Overlay";
 

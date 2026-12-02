@@ -8,8 +8,7 @@ import {
   type IntentKey,
   type PatternSlug,
 } from "../lib/kinds";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { BrowserFrame } from "./browser-frame";
 import { AccordionDemo } from "./demos/accordion";
 import { AnchorNavDemo } from "./demos/anchor-nav";

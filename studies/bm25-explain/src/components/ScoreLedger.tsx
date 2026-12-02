@@ -5,8 +5,7 @@ import {
   sumContributions,
 } from "../lib/bm25/explain.ts";
 import type { RankedHit, TermContribution } from "../lib/bm25/types.ts";
-import type { Locale } from "../lib/site-locale.ts";
-import { cn } from "../lib/utils.ts";
+import { cn, type Locale } from "@lightui/study-kit";
 
 export function ScoreLedger({
   hit,

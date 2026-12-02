@@ -1,6 +1,6 @@
 import { KINDS, type KindId } from "./lib/kinds";
 import { readStageQuery } from "./lib/stage-query";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import { KindDemo } from "./form/Playground";
 
 const IDS = new Set<string>(KINDS.map((k) => k.id));

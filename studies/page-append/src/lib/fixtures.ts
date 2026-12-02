@@ -1,4 +1,4 @@
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 
 export const PAGE_SIZE = 6;
 export const BATCH = 6;

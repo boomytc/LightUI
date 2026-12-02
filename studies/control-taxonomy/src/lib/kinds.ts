@@ -1,4 +1,4 @@
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 import type { ControlId } from "./machines";
 
 export type KindId = ControlId;

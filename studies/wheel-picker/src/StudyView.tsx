@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, RotateCcw } from "lucide-react";
-import { useLocale } from "./lib/site-locale";
+import { cn, useLocale } from "@lightui/study-kit";
 import {
   calcCylinderVisual,
   DEFAULT_ITEM_HEIGHT,
@@ -9,7 +9,6 @@ import {
   WHEEL_COMPARISONS,
 } from "./lib/machines";
 import { FORMULA } from "./lib/kinds";
-import { cn } from "./lib/utils";
 import { type WheelVisualFrame } from "./wheel/appearance";
 import { WheelColumn } from "./wheel/WheelColumn";
 import { WheelDrum } from "./wheel/WheelDrum";
@@ -101,7 +100,7 @@ export function StudyView() {
   const neighbor = calcCylinderVisual(1);
 
   return (
-    <div className="space-y-14">
+    <div className="page-width min-w-0 py-8 sm:py-10 space-y-14">
       <section className="grid min-w-0 gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end lg:gap-14">
         <div className="min-w-0">
           <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-fg-subtle">

@@ -12,8 +12,7 @@ import {
   stageLock,
   type StageState,
 } from "../lib/machines";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale, type Locale } from "@lightui/study-kit";
 import { Window } from "./Frame";
 import { AppendControl, PageControl, ResourceList, ShowingLine } from "./Scene";
 import "./records.css";

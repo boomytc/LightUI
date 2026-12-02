@@ -6,7 +6,7 @@ import {
   chipWidth,
   notchSize,
 } from "./lib/geometry";
-import { cn } from "./lib/utils";
+import { cn } from "@lightui/study-kit";
 import { CardCopy } from "./InvertedCard";
 
 const CARD_W = 300;

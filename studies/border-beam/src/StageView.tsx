@@ -1,7 +1,6 @@
 import { MembershipCard } from "./MembershipCard";
-import { useLocale } from "./lib/site-locale";
+import { useLocale, useReducedMotion } from "@lightui/study-kit";
 import { readStageQuery } from "./lib/stage-query";
-import { useReducedMotion } from "./lib/use-reduced-motion";
 
 export function StageView() {
   const { kind, state } = readStageQuery();

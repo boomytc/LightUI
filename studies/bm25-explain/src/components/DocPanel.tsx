@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Plus, RotateCcw, Trash2, X } from "lucide-react";
-import { useLocale } from "../lib/site-locale.ts";
+import { cn, useLocale } from "@lightui/study-kit";
 import { useLabStore } from "../lib/store.ts";
-import { cn } from "../lib/utils.ts";
 
 export function DocPanel() {
   const locale = useLocale();

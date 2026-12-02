@@ -2,8 +2,7 @@ import { useRef, useState } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { columnsOf, pickCascade, reopenDraft } from "../lib/cascader";
 import { REGIONS, regionLabel } from "../lib/fixtures";
-import { pick as labelOf, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick as labelOf, useLocale } from "@lightui/study-kit";
 import { FieldLabel, Frame, TriggerButton } from "./Frame";
 import { Popover } from "./Popover";
 

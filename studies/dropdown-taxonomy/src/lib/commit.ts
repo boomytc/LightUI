@@ -1,4 +1,4 @@
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 import type { KindId } from "./kinds";
 
 export type CommitId = "value" | "set" | "path" | "action" | "hop" | "span";

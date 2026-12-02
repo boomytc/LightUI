@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { FORMULA, KINDS, type KindId } from "../lib/kinds";
 import { type StageState } from "../lib/machines";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale, type Locale } from "@lightui/study-kit";
 import { Compare } from "./Compare";
 import { Pane } from "./Pane";
 

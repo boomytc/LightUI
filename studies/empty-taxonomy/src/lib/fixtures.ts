@@ -1,5 +1,5 @@
 import type { Customer, FilterId, FollowUp, KindId } from "./machines";
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 
 export const SEARCH_MISS = "张晓";
 

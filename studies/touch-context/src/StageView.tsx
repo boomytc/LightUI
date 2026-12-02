@@ -1,7 +1,7 @@
 import { Copy, CornerUpLeft, Forward, ChevronLeft, MoreHorizontal, Smile, Send } from "lucide-react";
 import { readStageQuery } from "./lib/stage-query";
 import { INITIAL_CHAT } from "./lib/kinds";
-import { cn } from "./lib/utils";
+import { cn } from "@lightui/study-kit";
 import "./touch-context.css";
 
 export function StageView() {

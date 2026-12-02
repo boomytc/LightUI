@@ -1,4 +1,4 @@
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 import type { ErrorCode, LessonId } from "./machines";
 
 export type KindId = LessonId;

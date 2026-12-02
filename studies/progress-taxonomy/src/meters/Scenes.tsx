@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { KINDS } from "../lib/kinds";
 import { clampProgress, type KindId } from "../lib/machines";
-import { pick, type Locale } from "../lib/site-locale";
+import { pick, type Locale } from "@lightui/study-kit";
 import { Pane, Window } from "./Frame";
 import {
   AudioWave,

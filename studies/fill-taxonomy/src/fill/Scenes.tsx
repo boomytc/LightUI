@@ -25,10 +25,9 @@ import {
   type FieldSpec,
   type StageState,
 } from "../lib/machines";
-import { pick, type Locale } from "../lib/site-locale";
+import { cn, pick, type Locale } from "@lightui/study-kit";
 import { Field, FieldInput, FieldSelect } from "./Field";
 import { DemoCard, GhostButton } from "./Frame";
-import { cn } from "../lib/utils";
 
 export function DutyScene({
   id,

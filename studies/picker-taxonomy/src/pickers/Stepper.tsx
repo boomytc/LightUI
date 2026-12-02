@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PRODUCT, STEPPER } from "../lib/fixtures";
 import { atCeil, atFloor, stepQty } from "../lib/machines";
-import { loc, pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, useLocale } from "@lightui/study-kit";
 import { Phone, PhoneButton } from "./Frame";
 
 function money(n: number) {

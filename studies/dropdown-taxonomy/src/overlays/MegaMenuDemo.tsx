@@ -14,8 +14,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { MEGA_COLUMNS, MEGA_NAV, type MegaIcon } from "../lib/fixtures";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { Frame } from "./Frame";
 
 const ICONS: Record<MegaIcon, ComponentType<{ className?: string }>> = {

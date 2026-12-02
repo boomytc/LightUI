@@ -5,8 +5,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, useLocale } from "@lightui/study-kit";
 import "./overlay.css";
 import { usePresence } from "./use-presence";
 

@@ -10,10 +10,8 @@ import {
   resolveLock,
   type KindId,
 } from "../lib/machines";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { useReducedMotion } from "../lib/use-reduced-motion";
+import { cn, pick, useLocale, useReducedMotion, type Locale } from "@lightui/study-kit";
 import { useRunProgress } from "../lib/use-run-progress";
-import { cn } from "../lib/utils";
 import { Scene } from "./Scenes";
 
 const DETERMINATE = KINDS.filter((k) => k.category === "determinate");

@@ -8,8 +8,7 @@ import {
   type Face,
   type Grade,
 } from "../lib/machines";
-import { pick, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, type Locale } from "@lightui/study-kit";
 import { Window } from "./Frame";
 import "./recall.css";
 

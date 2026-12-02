@@ -7,8 +7,7 @@ import { SwipeDemo } from "../components/demos/swipe-demo";
 import { TypeDemo } from "../components/demos/type-demo";
 import { UndoDemo } from "../components/demos/undo-demo";
 import { PATTERNS, type ConfirmSlug } from "../lib/kinds";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { cn, prefersReducedMotion } from "../lib/utils";
+import { cn, pick, prefersReducedMotion, useLocale, type Locale } from "@lightui/study-kit";
 
 export function Playground() {
   const locale = useLocale();

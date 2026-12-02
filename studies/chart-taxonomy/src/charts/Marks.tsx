@@ -24,8 +24,7 @@ import {
   type NamedValue,
 } from "../lib/catalog";
 import type { Mark } from "../lib/machines";
-import { pick, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, type Locale } from "@lightui/study-kit";
 
 const ACCENT = "var(--color-accent)";
 const GRID = "var(--color-border)";

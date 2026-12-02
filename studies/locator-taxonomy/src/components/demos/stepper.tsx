@@ -2,7 +2,7 @@ import { Check, Lock } from "lucide-react";
 import { useLayoutEffect, useState } from "react";
 import { useLocatorCopy, useReportLocator } from "../../lib/feedback";
 import { canNavigateStep } from "../../lib/machines";
-import { cn } from "../../lib/utils";
+import { cn } from "@lightui/study-kit";
 
 const STEPS = [
   { id: 0, title: "基本配置", desc: "工作区名称与命名空间" },

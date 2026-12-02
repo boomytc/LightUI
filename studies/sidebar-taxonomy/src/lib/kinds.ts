@@ -1,4 +1,4 @@
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 
 export type KindId = "floating" | "wheel" | "multilevel" | "collapsible" | "offcanvas";
 

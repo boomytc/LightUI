@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { escapes, type Cause, type Mode } from "./lib/machines";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import "./fixture.css";
 
 const LABELS: Record<Cause, [string, string]> = {

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CANVAS_GROW, CANVAS_SEED } from "../lib/fixtures";
 import { KINDS } from "../lib/kinds";
-import { pick, useLocale, type Localized } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale, type Localized } from "@lightui/study-kit";
 import { Btn, Window } from "./Frame";
 
 type Tone = "note" | "note-3" | "chip";

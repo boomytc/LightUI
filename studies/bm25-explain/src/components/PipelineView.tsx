@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import { useLabStore, useBundle } from "../lib/store.ts";
 import { previewCuts, tokenize } from "../lib/bm25/tokenize.ts";
-import { useLocale } from "../lib/site-locale.ts";
-import { cn } from "../lib/utils.ts";
+import { cn, useLocale } from "@lightui/study-kit";
 import type { Token } from "../lib/bm25/types.ts";
 
 function TokenChip({ t, locale }: { t: Token; locale: "zh" | "en" }) {

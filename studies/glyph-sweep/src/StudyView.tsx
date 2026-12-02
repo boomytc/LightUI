@@ -1,6 +1,6 @@
 import { Playground } from "./Playground";
 import { buildSnippet } from "./lib/shimmer";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 
 const RULES = [
   {

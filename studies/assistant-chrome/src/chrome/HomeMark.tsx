@@ -1,5 +1,5 @@
 import type { KindId } from "../lib/kinds";
-import { cn } from "../lib/utils";
+import { cn } from "@lightui/study-kit";
 
 export function HomeMark({ id, on }: { id: KindId; on: boolean }) {
   return (

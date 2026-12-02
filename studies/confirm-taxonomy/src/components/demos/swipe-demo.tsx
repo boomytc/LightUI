@@ -1,6 +1,6 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { resolveSwipeReveal } from "../../lib/machines";
-import { cn } from "../../lib/utils";
+import { cn } from "@lightui/study-kit";
 import { MacWindow } from "../mac-window";
 
 type ItineraryItem = {

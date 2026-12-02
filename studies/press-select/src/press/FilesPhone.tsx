@@ -15,9 +15,8 @@ import {
 } from "lucide-react";
 import type { GestureVerdict } from "../lib/machines";
 import type { SelectionMode } from "../lib/kinds";
-import type { Locale } from "../lib/site-locale";
-import { pick } from "../lib/site-locale";
-import { cn, fileById, type SampleFile } from "../lib/utils";
+import { cn, pick, type Locale } from "@lightui/study-kit";
+import { fileById, type SampleFile } from "../lib/utils";
 
 const KIND_ICON = {
   design: Layers,

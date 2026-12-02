@@ -1,6 +1,6 @@
 import { Playground } from "./craft/Playground";
 import { FORMULA, kindMeta } from "./lib/kinds";
-import { pick, useLocale } from "./lib/site-locale";
+import { pick, useLocale } from "@lightui/study-kit";
 
 const TARGETS = [
   { zh: "基线 · 大小字", en: "Baseline · mixed type" },

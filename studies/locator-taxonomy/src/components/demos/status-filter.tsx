@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useState } from "react";
 import { useLocatorCopy, useReportLocator } from "../../lib/feedback";
 import { countByStatus } from "../../lib/machines";
-import { cn } from "../../lib/utils";
+import { cn } from "@lightui/study-kit";
 
 type TaskItem = {
   id: string;

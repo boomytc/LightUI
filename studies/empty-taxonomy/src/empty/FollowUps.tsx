@@ -1,7 +1,6 @@
 import { Check } from "lucide-react";
 import { emptyAction, type EmptyCause } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, useLocale } from "@lightui/study-kit";
 import type { WorkspaceAction, WorkspaceState } from "../lib/workspace";
 
 export function FollowUps({

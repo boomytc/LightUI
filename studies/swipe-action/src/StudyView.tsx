@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { CheckCheck, RotateCcw, Trash2 } from "lucide-react";
-import { pick, useLocale } from "./lib/site-locale";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import {
   calcDragOffset,
   DEFAULT_ACTIONS_WIDTH,
@@ -13,7 +13,6 @@ import {
   type SwipeReleaseVerdict,
 } from "./lib/machines";
 import { INITIAL_MESSAGES, SWIPE_FORMULAS, type MessageItem } from "./lib/kinds";
-import { cn } from "./lib/utils";
 import "./swipe-action.css";
 
 const SETTLE_MS = 320;

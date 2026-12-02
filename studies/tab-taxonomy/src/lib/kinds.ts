@@ -1,4 +1,4 @@
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 
 export type KindId = "linear" | "card" | "chevron" | "segmented" | "folder" | "image";
 

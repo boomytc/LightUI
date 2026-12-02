@@ -1,6 +1,6 @@
 import { AlertTriangle, Bookmark, CheckCircle2, RefreshCw, ShieldOff, Trash2 } from "lucide-react";
 import { readStageQuery } from "./lib/stage-query";
-import { cn } from "./lib/utils";
+import { cn } from "@lightui/study-kit";
 import "./optimistic/optimistic.css";
 
 export function StageView() {

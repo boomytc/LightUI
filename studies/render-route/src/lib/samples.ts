@@ -1,6 +1,6 @@
 import { lunchDocument, noticeDocument } from "./documents";
 import type { RouteDraft, Surface } from "./machines";
-import { loc, pick, type Locale, type Localized } from "./site-locale";
+import { loc, pick, type Locale, type Localized } from "@lightui/study-kit";
 
 export type CompareSample = {
   id: "fact" | "notice" | "lunch";

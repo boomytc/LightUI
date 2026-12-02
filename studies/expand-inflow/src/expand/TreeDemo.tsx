@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { ChevronRight, File, Folder } from "lucide-react";
 import { treeSelect, treeToggleExpand } from "../lib/machines";
-import { loc, pick, useLocale, type Locale, type Localized } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, useLocale, type Locale, type Localized } from "@lightui/study-kit";
 import { DemoShell, HeightSlot, RestOfPage } from "./Frame";
 
 type Node = {

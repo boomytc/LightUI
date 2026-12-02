@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { NAIVE } from "../lib/commit";
 import { KINDS, type KindId } from "../lib/kinds";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
+import { pick, useLocale, type Locale } from "@lightui/study-kit";
 import { CascaderDemo } from "./CascaderDemo";
 import { AxisReadout, CommitRail } from "./CommitRail";
 import { DatePickerDemo } from "./DatePickerDemo";

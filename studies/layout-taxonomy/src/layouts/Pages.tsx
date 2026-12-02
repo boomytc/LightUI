@@ -17,8 +17,7 @@ import {
   splitFromKey,
   splitRatioFromPointer,
 } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { Window } from "./Frame";
 import "./layout.css";
 

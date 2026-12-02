@@ -17,8 +17,7 @@ import {
   yearMonth,
 } from "../lib/machines";
 import { ERROR_COPY, TYPE_OPTIONS } from "../lib/kinds";
-import { pick, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, type Locale } from "@lightui/study-kit";
 import { Calendar } from "./Calendar";
 import { FieldLabel, fieldTone } from "./Frame";
 

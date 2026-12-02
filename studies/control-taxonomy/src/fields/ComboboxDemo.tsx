@@ -2,8 +2,7 @@ import { useId, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { MEMBERS } from "../lib/fixtures";
 import { filterMembers, type Member } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, useLocale } from "@lightui/study-kit";
 import { FieldLabel, Frame, fieldClass } from "./Frame";
 import { Popover } from "./Popover";
 

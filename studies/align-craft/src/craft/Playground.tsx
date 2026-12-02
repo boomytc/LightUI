@@ -4,8 +4,7 @@ import { Check, Copy } from "lucide-react";
 import "../align.css";
 import { KINDS, kindMeta, type KindId } from "../lib/kinds";
 import { aligns, type AlignTarget, type StageState } from "../lib/machines";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale, type Locale } from "@lightui/study-kit";
 import { ComparePane } from "./Frame";
 import { SpellFigure } from "./SpellDemo";
 

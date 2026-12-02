@@ -1,4 +1,4 @@
-import { loc, type Localized } from "../lib/site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 
 export type Task = { id: string; title: Localized; meta: Localized };
 export type Chip = { id: string; title: Localized };

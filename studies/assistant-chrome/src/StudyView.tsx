@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { CONTRASTS, FORMULA, type KindId } from "./lib/kinds";
-import { pick, useLocale } from "./lib/site-locale";
-import { cn } from "./lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { Playground } from "./chrome/Playground";
 
 const MACHINE_LINES: { text: string; kinds: KindId[] }[] = [

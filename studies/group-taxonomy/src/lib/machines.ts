@@ -1,4 +1,4 @@
-import { loc, type Localized } from "./site-locale.js";
+import { loc, type Localized } from "@lightui/study-kit";
 
 export const PATTERN_IDS = [
   "overview",

@@ -9,8 +9,7 @@ import {
   type KindId,
   type Mark,
 } from "../lib/machines";
-import { loc, pick, useLocale, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, useLocale, type Locale } from "@lightui/study-kit";
 import { Window } from "./Frame";
 import { ChartMark } from "./Marks";
 import "./charts.css";

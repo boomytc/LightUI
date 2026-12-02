@@ -1,7 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { autoDismissMs, stageOn } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, useLocale } from "@lightui/study-kit";
 import { Action, AppNav, AvatarMark, Field, Frame } from "./Frame";
 
 const TOAST_LEAVE_MS = 240;

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { CalendarClock, ChevronDown, FileText } from "lucide-react";
-import { useLocale } from "../lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import { Frame } from "./Frame";
 import { Popover } from "./Popover";
 

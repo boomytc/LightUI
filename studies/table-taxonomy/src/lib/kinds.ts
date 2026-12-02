@@ -1,4 +1,4 @@
-import { loc, type Localized, type Locale } from "./site-locale";
+import { loc, type Localized, type Locale } from "@lightui/study-kit";
 import {
   COLUMN_KEYS,
   chipsOf,

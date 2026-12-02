@@ -1,5 +1,5 @@
 import type { KindId } from "./kinds";
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 
 export type AxisId = "place" | "reveal" | "scroll";
 

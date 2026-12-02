@@ -1,8 +1,7 @@
 import { useId } from "react";
 import { PARSE_STEPS } from "../lib/kinds";
 import { circularOffset, clampProgress, stepCurrent, stepKind } from "../lib/machines";
-import type { Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, type Locale } from "@lightui/study-kit";
 import "../progress.css";
 
 export type MeterScale = "compact" | "hero";

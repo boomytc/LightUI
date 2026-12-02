@@ -13,7 +13,7 @@ import {
   overflow,
   seekTop,
 } from "../lib/machines";
-import type { Locale } from "../lib/site-locale";
+import type { Locale } from "@lightui/study-kit";
 
 export function TrackRail({
   viewportRef,

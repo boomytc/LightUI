@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import type { ActionItem, MeetingMinutesData, TopicItem, TurnRecord } from "../lib/types";
 import { filterTurnsBySpeaker, formatTimestampFull, getSpeakerTheme } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 
 interface MinutesBoardProps {
   turns: TurnRecord[];

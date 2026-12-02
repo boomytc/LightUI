@@ -1,4 +1,4 @@
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 
 export const MASONRY_TILES: { id: string; h: number; cat: Localized; author: string }[] = [
   { id: "t1", h: 112, cat: loc("摄影", "Photo"), author: "Ayu" },

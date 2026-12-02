@@ -2,9 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent }
 import { Check, Copy } from "lucide-react";
 import { CONTRASTS, KINDS, type KindId } from "../lib/kinds";
 import { chromeVisible, needsSelection, occupiesPage } from "../lib/machines";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { useReducedMotion } from "../lib/use-reduced-motion";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale, useReducedMotion, type Locale } from "@lightui/study-kit";
 import { CanvasDemo } from "./CanvasDemo";
 import { ChatDemo } from "./ChatDemo";
 import { FloatDemo } from "./FloatDemo";

@@ -6,7 +6,7 @@ import {
   gradeQuizAnswer,
   type PatternId,
 } from "../lib/machines.js";
-import { pick, useLocale } from "../lib/site-locale.js";
+import { pick, useLocale } from "@lightui/study-kit";
 
 const VALID_CHOICES = PATTERNS.filter(
   (p): p is typeof p & { id: Exclude<PatternId, "overview" | "cards"> } =>

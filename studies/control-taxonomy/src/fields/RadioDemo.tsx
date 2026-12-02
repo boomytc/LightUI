@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { SHIPPING } from "../lib/fixtures";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { Frame } from "./Frame";
 
 const IDS = new Set(SHIPPING.map((s) => s.id));

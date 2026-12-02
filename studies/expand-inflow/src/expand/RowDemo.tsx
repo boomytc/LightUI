@@ -1,8 +1,7 @@
 import { Fragment, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { toggleSet } from "../lib/machines";
-import { loc, pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, useLocale } from "@lightui/study-kit";
 import { DemoShell, HeightSlot, RestOfPage } from "./Frame";
 
 const ORDERS = [

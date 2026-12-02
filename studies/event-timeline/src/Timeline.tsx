@@ -1,5 +1,5 @@
 import { EVENTS } from "./lib/fixtures";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import "./timeline.css";
 export function Timeline({ visible }: { visible: number }) {
   const en = useLocale() === "en";

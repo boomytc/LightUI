@@ -4,8 +4,7 @@ import {
   type SnapPoint,
 } from "./lib/machines";
 import { PHASE_LABELS, SNAPS_META } from "./lib/kinds";
-import { pick, useLocale, type Locale } from "./lib/site-locale";
-import { cn } from "./lib/utils";
+import { cn, pick, useLocale, type Locale } from "@lightui/study-kit";
 import { PHONE_HEIGHT } from "./PhoneSheet";
 
 type Phase = keyof typeof PHASE_LABELS;

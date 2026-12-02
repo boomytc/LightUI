@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { MASTER_PROMPT, STEPS, type PatternId } from "../lib/machines.js";
-import { pick, useLocale } from "../lib/site-locale.js";
+import { pick, useLocale } from "@lightui/study-kit";
 import { CopyBlock } from "./CopyBlock.js";
 import { RelationQuiz } from "./Quiz.js";
 

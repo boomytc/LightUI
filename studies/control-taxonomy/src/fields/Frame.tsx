@@ -1,5 +1,5 @@
 import { createContext, forwardRef, useContext, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { cn } from "../lib/utils";
+import { cn } from "@lightui/study-kit";
 import "./fields.css";
 
 const LiveFillContext = createContext(false);

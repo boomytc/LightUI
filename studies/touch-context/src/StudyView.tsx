@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { ChevronLeft, MoreHorizontal, Send, Smile } from "lucide-react";
-import { pick, useLocale } from "./lib/site-locale";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import {
   calcClampedMenuPosition,
   calcHoldProgress,
@@ -17,7 +17,6 @@ import {
   shouldCancelHold,
 } from "./lib/machines";
 import { CONTEXT_ACTIONS, FORMULA_CARDS, PLAY_CHAT, type ChatMessage } from "./lib/kinds";
-import { cn } from "./lib/utils";
 import "./touch-context.css";
 
 type Verdict = "idle" | "holding" | "opened" | "cancelled" | "short";

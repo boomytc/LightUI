@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DEMO_HINTS } from "./lib/menu-data";
-import { pick, useLocale } from "./lib/site-locale";
+import { pick, useLocale } from "@lightui/study-kit";
 import { Playground } from "./intent/Playground";
 
 export function StudyView() {

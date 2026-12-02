@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useFinePointer } from "../lib/pointer";
-import { loc, pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, useLocale } from "@lightui/study-kit";
 import { Frame, HeroWash } from "./Frame";
 
 const ITEMS = [loc("AI 写作", "AI writing"), loc("AI 绘画", "AI image"), loc("效率工具", "Utilities")];

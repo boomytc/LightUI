@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { SandboxStage, callErrorReason } from "./components/SandboxStage";
 import { KIND_IDS, isKindId, lockedStep, validateCall } from "./lib/machines";
 import { TEACHING_SOURCE } from "./lib/samples";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import { readStageQuery } from "./lib/stage-query";
 
 const IDS = new Set<string>(KIND_IDS);

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Archive, CheckCircle2, FileText, Inbox, LayoutGrid, Map } from "lucide-react";
-import { loc, pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, useLocale } from "@lightui/study-kit";
 import { Frame } from "./Frame";
 
 const NAV = [

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cn } from "../lib/utils";
+import { cn } from "@lightui/study-kit";
 
 const TICKS = [-2, -1, 0, 1, 2] as const;
 

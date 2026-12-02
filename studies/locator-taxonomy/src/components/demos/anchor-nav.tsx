@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocatorCopy, useReportLocator } from "../../lib/feedback";
-import { cn, prefersReducedMotion, smoothScrollTo } from "../../lib/utils";
+import { cn, prefersReducedMotion } from "@lightui/study-kit";
+import { smoothScrollTo } from "../../lib/utils";
 
 const GROUPS = [
   {

@@ -10,8 +10,7 @@ import {
   type Hotspot,
   type KindId,
 } from "../lib/machines";
-import { loc, pick, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, type Locale } from "@lightui/study-kit";
 import { AnchorCard, HoleScrim, HotspotDot, PinRing } from "./Hole";
 import { GuideHud, GuideLeftover } from "./Status";
 import { Workbench, type TargetId } from "./Workbench";

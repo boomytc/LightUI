@@ -9,7 +9,7 @@ import {
 import { Overview } from "./components/Overview.js";
 import { PatternStage } from "./components/PatternStage.js";
 import { TaxonomyRail } from "./components/TaxonomyRail.js";
-import { useLocale } from "./lib/site-locale.js";
+import { useLocale } from "@lightui/study-kit";
 import "./group.css";
 
 export function StudyView() {

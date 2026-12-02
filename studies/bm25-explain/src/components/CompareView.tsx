@@ -2,10 +2,9 @@ import { useState, type ReactNode } from "react";
 import { useLabStore, useBundle } from "../lib/store.ts";
 import { fmt, insight } from "../lib/bm25/explain.ts";
 import { PRESET_QUERIES } from "../lib/bm25/corpus.ts";
-import { useLocale } from "../lib/site-locale.ts";
+import { cn, useLocale } from "@lightui/study-kit";
 import { HitList } from "./HitList.tsx";
 import { ScaleCompare } from "./ScaleCompare.tsx";
-import { cn } from "../lib/utils.ts";
 import type { RankedHit } from "../lib/bm25/types.ts";
 
 type Lane = "bm25" | "vector" | "hybrid";

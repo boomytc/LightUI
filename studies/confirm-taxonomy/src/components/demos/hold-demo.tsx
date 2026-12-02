@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { calculateHoldProgress, isHoldComplete } from "../../lib/machines";
-import { cn } from "../../lib/utils";
+import { cn } from "@lightui/study-kit";
 import { MacWindow } from "../mac-window";
 
 const HOLD_MS = 2000;

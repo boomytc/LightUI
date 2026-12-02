@@ -1,6 +1,6 @@
 import { committedNative, paintSurface, type RouteResult } from "../lib/machines";
 import { surfaceLabel } from "../lib/explain";
-import type { Locale } from "../lib/site-locale";
+import type { Locale } from "@lightui/study-kit";
 import { mountNative } from "./native-mount";
 
 export function SurfacePane({

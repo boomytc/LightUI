@@ -1,7 +1,7 @@
 import { CompareBoard } from "./components/CompareBoard";
 import { DegradeBoard } from "./components/DegradeBoard";
 import { readStageQuery } from "./lib/stage-query";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import "./route/route.css";
 
 const KINDS = new Set(["compare", "error"]);

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Bell, Mail, MessageSquare } from "lucide-react";
 import { stageBadgeCount } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import { Action, AppNav, AvatarMark, Frame, IconBtn, Stat } from "./Frame";
 
 export function BadgeDemo({ state }: { state?: string } = {}) {

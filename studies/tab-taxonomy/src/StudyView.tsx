@@ -1,5 +1,5 @@
 import { FORMULA } from "./lib/kinds";
-import { pick, useLocale } from "./lib/site-locale";
+import { pick, useLocale } from "@lightui/study-kit";
 import { Playground } from "./tabs/Playground";
 import "./tabs.css";
 

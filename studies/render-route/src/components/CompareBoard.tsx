@@ -3,7 +3,7 @@ import { catalogFromRegistry } from "../lib/catalog";
 import { hostExplanation, surfaceLabel } from "../lib/explain";
 import { componentNames, paintSurface, routeTurn, type Surface } from "../lib/machines";
 import { COMPARE_SAMPLES, draftsFor, sampleByChosen } from "../lib/samples";
-import { pick, type Locale } from "../lib/site-locale";
+import { pick, type Locale } from "@lightui/study-kit";
 import { SurfacePane } from "./SurfacePane";
 
 const ORDER: Surface[] = ["text", "native", "iframe"];

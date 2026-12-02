@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { LINKS } from "../lib/fixtures";
 import { itemCap } from "../lib/occupy";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { FakeCards, FakeLines, Frame } from "./Frame";
 
 export function BottomNavDemo() {

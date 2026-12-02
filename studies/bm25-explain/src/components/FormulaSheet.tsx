@@ -1,5 +1,5 @@
 import { fmt } from "../lib/bm25/explain.ts";
-import { useLocale } from "../lib/site-locale.ts";
+import { useLocale } from "@lightui/study-kit";
 
 export type FormulaLive = {
   term: string;

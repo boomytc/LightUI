@@ -1,4 +1,4 @@
-import type { Locale } from "./site-locale";
+import type { Locale } from "@lightui/study-kit";
 
 export function escapeHtml(value: string): string {
   return value

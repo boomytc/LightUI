@@ -1,7 +1,6 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { dotsIndex, type FrameIndicator } from "../lib/machines";
-import type { Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, type Locale } from "@lightui/study-kit";
 
 export function Controls({
   indicator,

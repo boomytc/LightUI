@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 
 export function DemoShell({
   compact = false,

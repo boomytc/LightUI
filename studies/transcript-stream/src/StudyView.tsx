@@ -19,7 +19,7 @@ import {
   FINAL_MINUTES,
   type ScenarioId,
 } from "./lib/mock-data";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import { VoiceprintDrawer } from "./components/VoiceprintDrawer";
 import { LiveStage } from "./components/LiveStage";
 import { MinutesBoard } from "./components/MinutesBoard";

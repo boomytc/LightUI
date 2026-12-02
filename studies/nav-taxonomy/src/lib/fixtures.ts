@@ -1,5 +1,5 @@
 import { Grid2x2, Home, Star, User } from "lucide-react";
-import { loc } from "./site-locale";
+import { loc } from "@lightui/study-kit";
 
 export const LINKS = [
   { id: "home", label: loc("首页", "Home"), icon: Home },

@@ -1,4 +1,4 @@
-import { loc } from "./site-locale";
+import { loc } from "@lightui/study-kit";
 
 export type MessageItem = {
   id: string;

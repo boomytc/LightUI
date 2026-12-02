@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { crumbTrail, isCurrent, shortenTo } from "../lib/crumb";
 import { LINKS } from "../lib/fixtures";
-import { loc, pick, useLocale } from "../lib/site-locale";
+import { loc, pick, useLocale } from "@lightui/study-kit";
 import { FakeCards, FakeLines, Frame } from "./Frame";
 
 const TREE = [

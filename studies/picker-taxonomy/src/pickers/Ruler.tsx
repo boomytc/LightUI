@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { RULER } from "../lib/fixtures";
 import { snapRuler, valueFromDrag } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import { Phone, PhoneButton } from "./Frame";
 
 function formatKg(n: number) {

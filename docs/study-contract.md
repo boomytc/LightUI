@@ -77,11 +77,19 @@ export function StudyView() {
 }
 ```
 
-- Relative imports only (`../lib/...`). The lab compiles this file from
-  outside the study root; a study-local `@/` alias will not resolve.
+- Use relative imports (`../lib/...`) for study-local modules, and import
+  shared workspace helpers only through the public entries
+  `@lightui/study-kit` (`shared/study-kit/index.ts`, providing `mountStudy`,
+  `StudyShell`, locale, reduced-motion, and `cn`) and `@lightui/genui`
+  (`products/genui/src/index.ts`). The lab compiles `StudyView` and
+  `StageView` from outside the study root, so study-local `@/` aliases and
+  deep internal paths will not resolve or will fail boundary checks.
 - Do not mount a second site header. The lab and the standalone shell
-  each provide chrome.
-- Bind standalone `vite` to `127.0.0.1`.
+  (`src/main.tsx` calling `mountStudy` from `@lightui/study-kit`) each
+  provide chrome.
+- Standalone build/typecheck configs inherit the workspace defaults:
+  `vite.config.ts` uses `scripts/study-vite.mjs` (bound to `127.0.0.1`) and
+  `tsconfig.json` extends `../../tsconfig.study.json`.
 
 ## `StageView`
 

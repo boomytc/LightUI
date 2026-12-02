@@ -2,7 +2,7 @@ import { catalogFromRegistry } from "../lib/catalog";
 import { hostExplanation, surfaceLabel } from "../lib/explain";
 import { componentNames, paintSurface, routeBuffer } from "../lib/machines";
 import { deepseekRecording } from "../lib/recorded";
-import { loc, pick, type Locale } from "../lib/site-locale";
+import { loc, pick, type Locale } from "@lightui/study-kit";
 
 export function RecordingPanel({ locale }: { locale: Locale }) {
   if (deepseekRecording.status === "not-run") {

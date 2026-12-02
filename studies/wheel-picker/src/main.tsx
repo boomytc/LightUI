@@ -1,10 +1,6 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import { App } from "./App";
+import { mountStudy } from "@lightui/study-kit";
+import { StageView } from "./StageView";
+import { StudyView } from "./StudyView";
 import "./styles.css";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-);
+mountStudy("wheel-picker", StudyView, StageView);

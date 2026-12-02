@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { useState } from "react";
 import { areAllChecklistItemsSelected } from "../../lib/machines";
-import { cn } from "../../lib/utils";
+import { cn } from "@lightui/study-kit";
 import { MacWindow } from "../mac-window";
 
 const CHECKLIST_ITEMS = [

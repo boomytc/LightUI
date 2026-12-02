@@ -12,9 +12,7 @@ import {
   secondsPerCharFromPace,
   type ShimmerStyle,
 } from "./lib/shimmer";
-import { pick, useLocale } from "./lib/site-locale";
-import { useReducedMotion } from "./lib/use-reduced-motion";
-import { cn } from "./lib/utils";
+import { cn, pick, useLocale, useReducedMotion } from "@lightui/study-kit";
 import "./sweep.css";
 
 const DEFAULT_LINES = ["CSS is awesome, right?", "CSS is awesome", "Right?!", "CSS"];

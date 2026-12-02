@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Cutout } from "../lib/machines";
-import { cn } from "../lib/utils";
+import { cn } from "@lightui/study-kit";
 
 export function HoleScrim({
   hole,

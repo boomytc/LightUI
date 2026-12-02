@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
-import type { Locale } from "../lib/site-locale";
+import type { Locale } from "@lightui/study-kit";
 
 export function specText(locale: Locale, restDelay: number): string {
   return locale === "en"

@@ -17,7 +17,7 @@ import {
   isThresholdReached,
   type SlideState,
 } from "./lib/machines";
-import { loc, pick, useLocale, type Localized } from "./lib/site-locale";
+import { loc, pick, useLocale, type Localized } from "@lightui/study-kit";
 
 import "./slide.css";
 

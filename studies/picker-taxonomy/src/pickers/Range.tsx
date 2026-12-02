@@ -1,8 +1,7 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { RANGE } from "../lib/fixtures";
 import { applyRangeThumb, nearestThumb, valueFromTrack, type RangeThumb } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, useLocale } from "@lightui/study-kit";
 import { Phone, PhoneButton } from "./Frame";
 
 function yen(n: number) {

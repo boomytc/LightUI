@@ -8,9 +8,7 @@ import {
 import { collapseRatio, extentOf } from "../lib/extent";
 import { computeMorphFrame, getCanonicalD } from "../lib/morph-machine";
 import { PRESET_PAIRS } from "../lib/presets";
-import { useLocale } from "../lib/site-locale";
-import { useReducedMotion } from "../lib/use-reduced-motion";
-import { cn } from "../lib/utils";
+import { cn, useLocale, useReducedMotion } from "@lightui/study-kit";
 import "./morph.css";
 
 interface PlaygroundProps {

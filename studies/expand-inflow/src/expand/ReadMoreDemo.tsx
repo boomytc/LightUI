@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { collapsedPx, readMoreHeight } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import { DemoShell, RestOfPage } from "./Frame";
 
 const LINE_HEIGHT = 24;

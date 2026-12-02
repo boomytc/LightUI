@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { PHOTOS } from "../lib/fixtures";
 import { KINDS } from "../lib/kinds";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { Window } from "./Frame";
 
 const TONE: Record<string, string> = {

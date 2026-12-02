@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownUp, ArrowLeftRight, Check, Copy, Inbox, Undo2 } from "lucide-react";
 import { KINDS, type KindId, type KindTone } from "../lib/kinds";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
+import { cn, pick, useLocale, type Locale } from "@lightui/study-kit";
 import type { StageLock } from "../lib/stage-query";
-import { cn } from "../lib/utils";
 import { DropzoneDemo } from "./DropzoneDemo";
 import { ReorderDemo } from "./ReorderDemo";
 import { SnapbackDemo } from "./SnapbackDemo";

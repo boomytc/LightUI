@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
-import { useLocale } from "../lib/site-locale.js";
+import { useLocale } from "@lightui/study-kit";
 
 export function CopyBlock({
   label,

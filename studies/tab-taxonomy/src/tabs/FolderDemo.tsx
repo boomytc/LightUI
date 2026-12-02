@@ -3,8 +3,7 @@ import { useState } from "react";
 import { FOLDER_FILES, FOLDER_TABS } from "../lib/fixtures";
 import "../tabs.css";
 import { bevelInset, folderLayer, folderPanelZ } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { TableHead, TableRow, Window } from "./Frame";
 
 export function FolderDemo({

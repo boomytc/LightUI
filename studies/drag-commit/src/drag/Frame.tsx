@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from "react";
 import { GripVertical } from "lucide-react";
 import type { KindTone } from "../lib/kinds";
-import { cn } from "../lib/utils";
+import { cn } from "@lightui/study-kit";
 
 export type DragOutcome = "idle" | "armed" | "commit" | "reject";
 

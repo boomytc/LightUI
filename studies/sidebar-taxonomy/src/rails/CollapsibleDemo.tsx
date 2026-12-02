@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Activity, BarChart3, ChevronLeft, Filter, Gauge, LayoutDashboard } from "lucide-react";
-import { loc, pick, useLocale } from "../lib/site-locale";
+import { cn, loc, pick, useLocale } from "@lightui/study-kit";
 import { occupyPx } from "../lib/space";
-import { cn } from "../lib/utils";
 import { Frame } from "./Frame";
 import "./rail.css";
 

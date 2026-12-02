@@ -1,4 +1,4 @@
-import { loc } from "./site-locale";
+import { loc } from "@lightui/study-kit";
 
 export const FORMULA = {
   name: loc("滚轮选择器 (Wheel Picker)", "Wheel Picker"),

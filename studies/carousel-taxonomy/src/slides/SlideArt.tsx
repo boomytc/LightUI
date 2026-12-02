@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
-import { pick, type Locale } from "../lib/site-locale";
+import { cn, pick, type Locale } from "@lightui/study-kit";
 import type { Slide } from "../lib/fixtures";
-import { cn } from "../lib/utils";
 
 export function SlideArt({
   slide,

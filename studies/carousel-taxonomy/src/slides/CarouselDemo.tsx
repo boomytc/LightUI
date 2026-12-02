@@ -9,8 +9,7 @@ import {
   reducedAdvance,
   type KindId,
 } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
-import { useReducedMotion } from "../lib/use-reduced-motion";
+import { useLocale, useReducedMotion } from "@lightui/study-kit";
 import { Controls } from "./Controls";
 import { Window } from "./Frame";
 import {

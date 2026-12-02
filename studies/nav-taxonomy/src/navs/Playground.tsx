@@ -9,8 +9,7 @@ import {
   type AxisId,
 } from "../lib/axes";
 import { KINDS, type KindId } from "../lib/kinds";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale, type Locale } from "@lightui/study-kit";
 import { AxisBoard } from "./AxisBoard";
 import { BreadcrumbDemo } from "./BreadcrumbDemo";
 import { BottomNavDemo } from "./BottomNavDemo";

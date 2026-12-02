@@ -1,4 +1,4 @@
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 import { gestureClass, type GestureClass, type KindId } from "./machines";
 
 export const CLASS_ORDER: readonly GestureClass[] = [

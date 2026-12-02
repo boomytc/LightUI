@@ -3,7 +3,7 @@ import { SandboxStage } from "./components/SandboxStage";
 import { playbackSteps, type Step } from "./lib/machines";
 import { recordedSample } from "./lib/recorded-sample";
 import { TEACHING_SOURCE } from "./lib/samples";
-import { loc, pick, useLocale, type Localized } from "./lib/site-locale";
+import { loc, pick, useLocale, type Localized } from "@lightui/study-kit";
 
 type SourceChoice = {
   id: string;

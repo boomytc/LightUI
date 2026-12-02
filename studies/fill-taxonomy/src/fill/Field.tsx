@@ -9,7 +9,7 @@ import {
 } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { shownCopy, type CopySlot, type FieldMark, type LiveTone } from "../lib/machines";
-import { cn } from "../lib/utils";
+import { cn } from "@lightui/study-kit";
 
 export function Field({
   id,

@@ -3,8 +3,7 @@ import { useState } from "react";
 import { CART_ITEMS, CHEVRON_TABS } from "../lib/fixtures";
 import "../tabs.css";
 import { stepKind } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { Window } from "./Frame";
 
 export function ChevronDemo({

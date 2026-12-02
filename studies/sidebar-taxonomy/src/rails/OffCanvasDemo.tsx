@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { loc, pick, useLocale } from "../lib/site-locale";
+import { cn, loc, pick, useLocale } from "@lightui/study-kit";
 import { dismissOverlay } from "../lib/space";
-import { cn } from "../lib/utils";
 import { Frame } from "./Frame";
 import "./rail.css";
 

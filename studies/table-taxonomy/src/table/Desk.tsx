@@ -24,8 +24,7 @@ import {
   type KindId,
 } from "../lib/machines";
 import { columnLabel, statusLabel as statusText } from "../lib/kinds";
-import { useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, useLocale } from "@lightui/study-kit";
 import {
   Anchor,
   BulkMenu,

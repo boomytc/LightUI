@@ -18,9 +18,7 @@ import {
   SNAPS_META,
   type SnapMode,
 } from "./lib/kinds";
-import { pick, useLocale } from "./lib/site-locale";
-import { useReducedMotion } from "./lib/use-reduced-motion";
-import { cn } from "./lib/utils";
+import { cn, pick, useLocale, useReducedMotion } from "@lightui/study-kit";
 import { PhoneSheet } from "./PhoneSheet";
 import {
   DiscreteTrack,

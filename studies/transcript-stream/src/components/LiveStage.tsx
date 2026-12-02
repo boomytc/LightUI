@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import type { MeetingSessionTelemetry, TurnRecord } from "../lib/types";
 import { formatTimestamp, formatTimestampFull, getSpeakerTheme } from "../lib/machines";
-import { useLocale } from "../lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 
 interface LiveStageProps {
   turns: TurnRecord[];

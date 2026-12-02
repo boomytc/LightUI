@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { TOOLTIP_DELAY_MS } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
+import { pick, useLocale } from "@lightui/study-kit";
 import { DemoShell } from "./Frame";
 import { Tooltip } from "./Overlay";
 

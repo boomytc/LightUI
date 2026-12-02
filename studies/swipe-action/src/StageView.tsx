@@ -2,7 +2,7 @@ import { CheckCheck, Trash2 } from "lucide-react";
 import { readStageQuery } from "./lib/stage-query";
 import { DEFAULT_ACTIONS_WIDTH, DEFAULT_COMMIT_THRESHOLD } from "./lib/machines";
 import { INITIAL_MESSAGES } from "./lib/kinds";
-import { cn } from "./lib/utils";
+import { cn } from "@lightui/study-kit";
 import "./swipe-action.css";
 
 export function StageView() {

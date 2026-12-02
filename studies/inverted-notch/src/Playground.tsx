@@ -2,8 +2,7 @@ import { useState, type ReactNode } from "react";
 import { InvertedCard } from "./InvertedCard";
 import { StitchCard } from "./StitchCard";
 import { punchesChipHole, scoopSupports, shapeSupports, type Technique } from "./lib/geometry";
-import { pick, useLocale } from "./lib/site-locale";
-import { cn } from "./lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 
 const TECHNIQUES: { id: Technique; label: { zh: string; en: string } }[] = [
   { id: "shape", label: { zh: "shape() 挖孔", en: "shape() punch" } },

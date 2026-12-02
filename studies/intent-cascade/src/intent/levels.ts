@@ -1,5 +1,5 @@
 import type { MenuNode } from "../lib/menu-data";
-import { pick, type Locale } from "../lib/site-locale";
+import { pick, type Locale } from "@lightui/study-kit";
 import type { LevelSlice } from "./types";
 
 export function childrenOf(tree: MenuNode[], path: string[]): MenuNode[] | null {

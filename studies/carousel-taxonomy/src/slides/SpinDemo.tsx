@@ -6,8 +6,7 @@ import {
   shouldAutoplay,
   spinAngle,
 } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
-import { useReducedMotion } from "../lib/use-reduced-motion";
+import { pick, useLocale, useReducedMotion } from "@lightui/study-kit";
 import { Window } from "./Frame";
 import "./slides.css";
 export function SpinDemo({

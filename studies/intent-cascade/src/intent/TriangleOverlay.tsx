@@ -1,6 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
 import { dist, type Point } from "../lib/geometry";
-import type { Locale } from "../lib/site-locale";
+import type { Locale } from "@lightui/study-kit";
 import type { AimBand } from "./types";
 
 type Props = {

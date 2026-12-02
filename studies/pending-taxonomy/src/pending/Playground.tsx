@@ -9,9 +9,7 @@ import {
   type Occupancy,
   type StageState,
 } from "../lib/machines";
-import { pick, useLocale, type Locale } from "../lib/site-locale";
-import { useReducedMotion } from "../lib/use-reduced-motion";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale, useReducedMotion, type Locale } from "@lightui/study-kit";
 import { Window } from "./Frame";
 import { BoneList, BriefList, EmptyPanel, PageVeil, SceneHeading } from "./Scene";
 import "./pending.css";

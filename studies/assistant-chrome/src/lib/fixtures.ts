@@ -1,4 +1,4 @@
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 
 export const PANEL_CODE = `const getTasks = async () => {
   const res = await fetch("/api/tasks");

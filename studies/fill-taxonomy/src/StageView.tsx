@@ -1,6 +1,6 @@
 import { type KindId } from "./lib/kinds";
 import { readStageQuery } from "./lib/stage-query";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import { KindDemo } from "./fill/Playground";
 
 export function StageView() {

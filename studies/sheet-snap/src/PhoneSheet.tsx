@@ -2,8 +2,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent, RefObject } from
 import { Coffee, MapPin, Navigation, Phone, Search, Share2 } from "lucide-react";
 import { DEFAULT_SNAP_HEIGHTS, type SnapPoint } from "./lib/machines";
 import { PLACE_DATA, SNAPS_META } from "./lib/kinds";
-import { pick, useLocale } from "./lib/site-locale";
-import { cn } from "./lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import "./sheet.css";
 
 export const PHONE_WIDTH = 340;

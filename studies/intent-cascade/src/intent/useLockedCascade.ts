@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { corridorTriangle, pinConfirmCursor, pinHoverCursor } from "../lib/pin";
 import type { StageFixture } from "../lib/stage-fixtures";
-import { useLocale } from "../lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import { FILTER_TREE } from "../lib/menu-data";
 import type { Point, Rect } from "../lib/geometry";
 import type { AimBand } from "./types";

@@ -1,4 +1,4 @@
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 import type { ValueUnit } from "./format";
 
 export type DimFlag = "drop" | "rise";

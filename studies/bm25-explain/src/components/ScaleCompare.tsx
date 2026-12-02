@@ -1,8 +1,7 @@
 import { fmt, rrfBreakdown } from "../lib/bm25/explain.ts";
 import type { RankedHit, SearchBundle } from "../lib/bm25/types.ts";
-import type { Locale } from "../lib/site-locale.ts";
+import { cn, type Locale } from "@lightui/study-kit";
 import { useLabStore } from "../lib/store.ts";
-import { cn } from "../lib/utils.ts";
 
 type Row = {
   id: string;

@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, useLocale } from "@lightui/study-kit";
 import { DemoShell, HeightSlot, RestOfPage } from "./Frame";
 
 const EXTRA = {

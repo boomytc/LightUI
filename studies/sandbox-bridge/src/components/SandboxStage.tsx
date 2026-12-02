@@ -17,7 +17,7 @@ import {
   type SandboxCallErrorCode,
   type Step,
 } from "../lib/machines";
-import { type Locale } from "../lib/site-locale";
+import { type Locale } from "@lightui/study-kit";
 
 type LogTone = "ok" | "bad" | "warn";
 

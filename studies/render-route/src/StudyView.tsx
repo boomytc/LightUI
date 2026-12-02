@@ -2,7 +2,7 @@ import { useState } from "react";
 import { CompareBoard } from "./components/CompareBoard";
 import { DegradeBoard } from "./components/DegradeBoard";
 import { RecordingPanel } from "./components/RecordingPanel";
-import { pick, useLocale, loc } from "./lib/site-locale";
+import { pick, useLocale, loc } from "@lightui/study-kit";
 import "./route/route.css";
 
 const MODES = ["compare", "error"] as const;

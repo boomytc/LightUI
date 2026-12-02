@@ -5,7 +5,7 @@ import {
   WALK_ASPECT,
   WALK_SUBJECT,
 } from "../lib/crop";
-import { useLocale } from "../lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import { SUBJECT_ART } from "../lib/subject-art";
 export function CropLab() {
   const en = useLocale() === "en";

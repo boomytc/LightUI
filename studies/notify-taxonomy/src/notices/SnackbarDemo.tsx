@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { INITIAL_DRAFTS, type Draft } from "../lib/fixtures";
 import { autoDismissMs, stageOn } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { AppNav, AvatarMark, Frame, Ghost } from "./Frame";
 
 const SNACK_LEAVE_MS = 260;

@@ -1,8 +1,7 @@
 import type { KindId } from "../lib/kinds";
 import { expandLine, spaceSnap } from "../lib/lanes";
-import { pick, useLocale } from "../lib/site-locale";
+import { cn, pick, useLocale } from "@lightui/study-kit";
 import { occupyPx, overlayPx } from "../lib/space";
-import { cn } from "../lib/utils";
 
 const MAX = 256;
 

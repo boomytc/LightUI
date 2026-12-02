@@ -1,13 +1,6 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import { App } from "./App";
+import { mountStudy } from "@lightui/study-kit";
+import { StageView } from "./StageView";
+import { StudyView } from "./StudyView";
 import "./styles.css";
 
-const root = document.getElementById("root");
-if (root) {
-  ReactDOM.createRoot(root).render(
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>,
-  );
-}
+mountStudy("locator-taxonomy", StudyView, StageView);

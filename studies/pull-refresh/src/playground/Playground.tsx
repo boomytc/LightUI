@@ -11,8 +11,8 @@ import {
   resolvePointerRelease,
   shouldTakeoverScroll,
 } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
-import { cn, FRESH_NEWS_ITEM, INITIAL_NEWS, type NewsItem } from "../lib/utils";
+import { cn, pick, useLocale } from "@lightui/study-kit";
+import { FRESH_NEWS_ITEM, INITIAL_NEWS, type NewsItem } from "../lib/utils";
 import { PullIndicator } from "./PullIndicator";
 
 const PHASES: RefreshPhase[] = ["idle", "pulling", "ready", "refreshing", "settled"];

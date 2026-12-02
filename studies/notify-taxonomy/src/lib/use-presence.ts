@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "./use-reduced-motion";
+import { useReducedMotion } from "@lightui/study-kit";
 
 /** Keep a node mounted through its leave animation. Does not change dismiss timing. */
 export function usePresence(show: boolean, leaveMs = 280) {

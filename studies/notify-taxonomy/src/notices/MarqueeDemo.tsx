@@ -1,6 +1,6 @@
 import { MARQUEE_ITEMS } from "../lib/fixtures";
 import { stageOn } from "../lib/machines";
-import { pick, useLocale } from "../lib/site-locale";
+import { pick, useLocale } from "@lightui/study-kit";
 import { AppNav, AvatarMark, Frame, Stat } from "./Frame";
 import "./notify.css";
 

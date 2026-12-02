@@ -1,4 +1,4 @@
-import { loc, type Localized } from "./site-locale";
+import { loc, type Localized } from "@lightui/study-kit";
 import { SLIDE_COUNT } from "./machines";
 
 export type SlideTone = 0 | 1 | 2 | 3;

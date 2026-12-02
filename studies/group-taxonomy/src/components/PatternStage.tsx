@@ -6,7 +6,7 @@ import {
   type PatternId,
   type PatternMeta,
 } from "../lib/machines.js";
-import { loc, pick, useLocale, type Localized } from "../lib/site-locale.js";
+import { loc, pick, useLocale, type Localized } from "@lightui/study-kit";
 import { BrowserFrame } from "./BrowserFrame.js";
 import { CopyBlock } from "./CopyBlock.js";
 import { ModeToggle } from "./ModeToggle.js";

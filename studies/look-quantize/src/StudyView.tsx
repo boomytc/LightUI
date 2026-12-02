@@ -1,5 +1,5 @@
 import { Playground } from "./Playground";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 
 export function StudyView() {
   const locale = useLocale();

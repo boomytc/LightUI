@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { loc, pick, type Locale } from "../lib/site-locale";
-import { cn } from "../lib/utils";
+import { cn, loc, pick, type Locale } from "@lightui/study-kit";
 import { Btn, DemoShell, fieldClass } from "./Frame";
 
 export type TargetId = "metric" | "title" | "permission" | "publish" | "feature";

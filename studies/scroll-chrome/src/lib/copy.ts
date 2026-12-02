@@ -1,4 +1,4 @@
-import type { Locale } from "./site-locale";
+import type { Locale } from "@lightui/study-kit";
 
 const LONG_ZH: [string, string][] = [
   ["开头", "先问这根条报什么。还停在顶上，是邀请往下；已经在滚，是现在在哪。"],

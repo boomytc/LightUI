@@ -1,6 +1,6 @@
 import { Pane } from "./chrome/Pane";
 import { KIND_IDS, isKindId, stageState } from "./lib/machines";
-import { useLocale } from "./lib/site-locale";
+import { useLocale } from "@lightui/study-kit";
 import { readStageQuery } from "./lib/stage-query";
 
 const IDS = new Set<string>(KIND_IDS);
