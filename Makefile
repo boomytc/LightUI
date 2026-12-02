@@ -1,5 +1,5 @@
 # Makefile
-.PHONY: help catalog catalog-check install dev dev-study build preview typecheck clean stills
+.PHONY: help catalog catalog-check install dev dev-study build preview typecheck test bench clean stills
 
 .DEFAULT_GOAL := help
 
@@ -37,8 +37,14 @@ build: ## 构建 lab 与全部 study
 preview: ## 预览 lab 构建产物
 	npm run preview -w @lightui/lab
 
-typecheck: ## 校验目录产物并类型检查全部 workspace
+typecheck: ## 校验目录、依赖边界、契约并并行增量类型检查全部 workspace
 	npm run typecheck
+
+test: ## 运行属性测试与不变量回归套件
+	npm run test
+
+bench: ## 运行工具链与运行时热路径性能基准
+	npm run bench
 
 stills: ## 从本仓库舞台导出 references 静帧
 	$(PYTHON) scripts/capture-stage.py $(if $(PROJECT),--project $(PROJECT),)

@@ -10,7 +10,10 @@
     "dev": "npm run dev -w @lightui/lab",
     "dev:study": "npm run dev -w @lightui/intent-cascade",
     "build": "npm run catalog:check && npm run build --workspaces --if-present",
-    "typecheck": "npm run catalog:check && npm run typecheck --workspaces --if-present",
+    "typecheck": "node scripts/typecheck.mjs",
+    "typecheck:cold": "node scripts/typecheck.mjs --no-cache --timing",
+    "test": "node scripts/run-tests.mjs",
+    "bench": "node scripts/bench.mjs",
     "catalog": "node scripts/sync-catalog.mjs",
     "catalog:check": "node scripts/sync-catalog.mjs --check"
   },

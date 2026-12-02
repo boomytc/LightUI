@@ -186,15 +186,21 @@ LightUI/
 ├── products/                 # 📦 产品目录
 │   ├── lab/                  #   🔬 Lab 综合站点（首页 / 作品列表 / 知识图谱 / 思考笔记）
 │   └── genui/                #   🧩 生成式 UI 组件、注册表与 v0 契约
+├── shared/                   # 🧰 跨课题与 Lab 共享原语
+│   └── study-kit/            #   课题独立运行壳层、语种、动效降级与类名工具
 ├── studies/                  # 🧪 58 个独立的交互研究课题目录
 │   ├── intent-cascade/
 │   ├── path-morph/
 │   ├── confirm-taxonomy/
 │   └── ...
+├── tests/                    # ✅ 属性测试与不变量回归套件
 ├── writing/                  # ✍️ 公开设计与交互工程笔记（中英双语）
 ├── skills/                   # 🤖 仓库 Agent 规范与工作流技能
-├── scripts/                  # 🛠️ 自动化同步、静帧抓取与清理脚本
+├── scripts/                  # 🛠️ 自动化同步、类型检查、基准与清理脚本
 │   ├── sync-catalog.mjs      #   自动扫描 study.json 并生成 catalog.md 与 README 标记块
+│   ├── typecheck.mjs         #   全工作区并行增量类型检查与守卫入口
+│   ├── study-vite.mjs        #   独立课题共享 Vite 配置工厂
+│   ├── bench.mjs             #   工具链与运行时热路径性能基准
 │   ├── capture-stage.py      #   自动化 Playwright 舞台静帧导出
 │   └── clean.mjs             #   跨平台清理构建缓存与系统残留文件
 ├── package.json              # 根目录 npm workspace 编排配置
@@ -247,7 +253,9 @@ make dev-study STUDY=path-morph
 | :--- | :--- |
 | `make dev` | 启动 Lab 综合呈现站点 (`http://127.0.0.1:5173`) |
 | `make dev-study STUDY=<slug>` | 启动指定 Study 的独立 Playground |
-| `make typecheck` | 检查目录一致性、TypeScript 类型、模块边界与 GenUI 契约 |
+| `make typecheck` | 并行增量检查目录一致性、DAG 无环、TypeScript 类型、模块边界与 GenUI 契约 |
+| `make test` | 运行 `tests/` 下的属性测试与不变量回归套件 |
+| `make bench` | 运行工具链与运行时热路径性能基准 |
 | `make catalog` | 从各 `study.json` 生成 `docs/catalog.md` 与 README 标记块 |
 | `make catalog-check` | 目录或 README 标记块与 `study.json` 不一致时失败 |
 | `make build` | 检查目录、GenUI 边界与契约，构建 Lab 与全部 Study 产物 |
@@ -255,7 +263,7 @@ make dev-study STUDY=path-morph
 | `make stills` | 从各 Study Stage 导出高保真静帧截图 |
 | `make clean` | 清理各目录下的构建缓存与临时文件 |
 
-开发采用 confident-development-conventions。先用类型、状态归属和模块边界保证逻辑闭环，再按改动选择必要的类型检查、构建或实际交互验收。临时验证文件放在系统临时目录，验收后清除；演示数据、模型录制与静帧工具随产品保留。
+质量保障结合 `make typecheck`（目录一致性、DAG 无环、跨包边界、CSS 隔离与 GenUI 契约守卫）、`tests/` 中的属性测试与不变量回归套件（`make test`）以及 Lab 实机交互验收。
 
 ---
 
@@ -265,12 +273,13 @@ make dev-study STUDY=path-morph
 添加一个 Study 的核心是 **明确要回答的交互问题**：
 
 1. **确定问题**：如果当前问题已有相似 Study 仅需换表现形式，优先在现有 Study 扩充种类；如果是新问题，在 `studies/<slug>/` 创建新目录。
-2. **遵循契约**：补齐 `idea.md`、`study.json`（含 `category`）、`src/StudyView.tsx`、`src/StageView.tsx`、`README.md` 与 `AGENTS.md`。
+2. **遵循契约**：补齐 `idea.md`、`study.json`（含 `category`）、`src/StudyView.tsx`、`src/StageView.tsx`、`src/main.tsx`、`README.md` 与 `AGENTS.md`。
 3. **连接图谱**：在 `study.json` 中配置 `asks` 与 `links`（`after` / `contrast`）。
 4. **同步与验证**：
    ```bash
    make catalog        # 写入 docs/catalog.md 与 README 标记块
-   make typecheck      # 含 catalog-check、模块边界与 GenUI 契约检查
+   make typecheck      # 含 catalog-check、DAG 无环、模块边界与 GenUI 契约检查
+   make test           # 运行属性测试与不变量回归套件
    make build          # 构建 Lab 与 Study
    make dev            # 在 Lab 中验证卡片与交互
    ```

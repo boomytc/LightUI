@@ -23,8 +23,13 @@ docs/                    catalog, conventions, study / writing contracts
 writing/                 public notes (the site blog)
 products/lab/            the site: home, studies, graph, notes
 products/genui/          generative UI: components, registry, contract v0
+shared/study-kit/        shared study shell, locale, reduced-motion, and cn helpers
 studies/<slug>/          one idea + playground + stage
+tests/                   property-based tests and invariant regression suite
 scripts/sync-catalog.mjs regenerate docs/catalog.md
+scripts/typecheck.mjs    parallel incremental workspace typecheck & guards
+scripts/study-vite.mjs   shared Vite config factory for standalone studies
+scripts/bench.mjs        toolchain and runtime hot-path benchmarks
 scripts/capture-stage.py export stage stills (`make stills`)
 scripts/clean.mjs        cross-platform build cache cleanup (`make clean`)
 sandboxes/               gitignored local inbox (not a package, not a study)
@@ -53,9 +58,11 @@ only in `products/genui/`. Do not start a component library anywhere else
 primitive that is not a generative-UI component, extract it then.
 
 Dependency direction is checked, not only documented. `products/genui` must
-not import `studies/*` or `products/lab`. Studies and lab may import the
-public entry `@lightui/genui` (`products/genui/src/index.ts`) and nothing
-deeper. `npm run typecheck` and `npm run build` fail on a violation.
+not import `studies/*`, `products/lab`, or `shared/study-kit`. Studies and lab
+may import the public entry `@lightui/genui` (`products/genui/src/index.ts`)
+and `@lightui/study-kit` (`shared/study-kit/index.ts`), and nothing deeper.
+`shared/study-kit` must not import `studies/*` or `products/lab`.
+`npm run typecheck` and `npm run build` fail on a violation.
 
 The contract external agents read is `products/genui/contract/` (current
 version `v0`). LightAgent uses that directory as the only source. Do not
@@ -88,8 +95,10 @@ Do not put them in `.grok/skills/`.
   or `products/genui/`.
 - `products/lab` is a standalone product root. Bind it and playgrounds to
   `127.0.0.1`.
-- `products/genui` does not import studies or lab. Studies and lab reach it
-  only through `@lightui/genui`. The agent contract is
+- `products/genui` does not import `studies/*`, `products/lab`, or
+  `shared/study-kit`. Studies and lab reach it only through `@lightui/genui`
+  (and share study helpers through `@lightui/study-kit`; `shared/study-kit`
+  does not import `studies/*` or `products/lab`). The agent contract is
   `products/genui/contract/` (v0), not an export generated from the
   implementation.
 - This is not a single-app repo. Studies stay independent and do not import
@@ -106,16 +115,16 @@ Do not put them in `.grok/skills/`.
 
 ## Validation
 
-Follow `confident-development-conventions`: put correctness in implementation
-invariants and use the smallest acceptance check that answers the current
-question. Temporary verification assets belong in the system temporary
-directory and are removed after use. Demo fixtures, model recordings, and
-stage capture tools are product assets.
+Run property-based regression tests (`make test`) alongside parallel
+incremental typechecks (`make typecheck`, which includes catalog, DAG cycle,
+dependency-boundary, and GenUI contract checks).
 
 ```bash
 make install
 make catalog
 make typecheck
+make test
+make bench
 make build
 make dev
 ```

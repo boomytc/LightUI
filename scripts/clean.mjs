@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE_ROOTS = ["products", "studies"];
+const ROOT_CACHE_DIRS = [".cache"];
 const CACHE_DIRS = new Set(["dist", ".cache"]);
 const SKIP_DIRS = new Set(["node_modules", ".git"]);
 
@@ -51,6 +52,16 @@ async function cleanDsStore(dir) {
   }
 }
 
+for (const rel of ROOT_CACHE_DIRS) {
+  const full = path.join(root, rel);
+  try {
+    await readdir(full);
+    await rm(full, { recursive: true, force: true });
+    removedDirs += 1;
+  } catch {
+    /* 不存在则跳过 */
+  }
+}
 for (const rel of CACHE_ROOTS) {
   await cleanCaches(path.join(root, rel));
 }

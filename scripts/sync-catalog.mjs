@@ -18,6 +18,31 @@ const CATEGORIES = [
 const VALID_CATEGORIES = new Set(CATEGORIES.map((c) => c.id));
 const VALID_STATUS = new Set(["active", "draft", "retired"]);
 const VALID_VIEWPORTS = new Set(["mobile"]);
+const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** 校验真实公历 YYYY-MM-DD 日期（含闰年与各月天数），非法日期返回 undefined。 */
+function parseDay(value) {
+  if (typeof value !== "string") return undefined;
+  const match = DAY_RE.exec(value);
+  if (!match) return undefined;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return undefined;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return undefined;
+  }
+  return value;
+}
+
+function compareText(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
 
 function fail(message) {
   console.error(message);
@@ -84,9 +109,10 @@ function firstDiff(actual, expected) {
 const slugs = (await readdir(studiesDir, { withFileTypes: true }))
   .filter((d) => d.isDirectory())
   .map((d) => d.name)
-  .sort();
+  .sort(compareText);
 
 const rows = [];
+const seenSlugs = new Set();
 for (const slug of slugs) {
   const file = path.join(studiesDir, slug, "study.json");
   const raw = await readFile(file, "utf8").catch(() => null);
@@ -102,11 +128,16 @@ for (const slug of slugs) {
     fail(`invalid JSON in studies/${slug}/study.json: ${message}`);
     continue;
   }
+  let validForGraph = true;
   if (meta.slug !== slug) {
     fail(`slug mismatch: folder=${slug} study.json=${meta.slug}`);
+    validForGraph = false;
+  } else if (seenSlugs.has(meta.slug)) {
+    fail(`duplicate slug: ${meta.slug}`);
+    validForGraph = false;
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.created ?? "") || !/^\d{4}-\d{2}-\d{2}$/.test(meta.updated ?? "")) {
-    fail(`missing created/updated (YYYY-MM-DD): ${slug}`);
+  if (!parseDay(meta.created) || !parseDay(meta.updated)) {
+    fail(`missing or invalid created/updated (YYYY-MM-DD): ${slug}`);
   }
   if (!VALID_CATEGORIES.has(meta.category)) {
     fail(`invalid or missing category: ${slug} -> ${meta.category ?? "(missing)"}`);
@@ -117,14 +148,22 @@ for (const slug of slugs) {
   if (meta.viewport !== undefined && !VALID_VIEWPORTS.has(meta.viewport)) {
     fail(`invalid viewport: ${slug} -> ${String(meta.viewport)}`);
   }
-  rows.push(meta);
+  if (validForGraph) {
+    seenSlugs.add(meta.slug);
+    rows.push(meta);
+  }
 }
 
 const known = new Set(rows.map((m) => m.slug));
+const outEdges = new Map(rows.map((m) => [m.slug, []]));
+const inDegree = new Map(rows.map((m) => [m.slug, 0]));
 for (const m of rows) {
   const seenEdges = new Set();
   for (const link of Array.isArray(m.links) ? m.links : []) {
-    if (!link?.slug) continue;
+    if (!link || typeof link !== "object" || typeof link.slug !== "string" || link.slug.trim().length === 0) {
+      fail(`malformed link missing slug on ${m.slug}`);
+      continue;
+    }
     if (link.slug === m.slug) {
       fail(`self link on ${m.slug}`);
     }
@@ -139,7 +178,31 @@ for (const m of rows) {
       fail(`duplicate link on ${m.slug}: ${link.rel} -> ${link.slug}`);
     }
     seenEdges.add(edgeKey);
+    if (link.rel === "after" && known.has(link.slug) && link.slug !== m.slug) {
+      outEdges.get(m.slug).push(link.slug);
+      inDegree.set(link.slug, inDegree.get(link.slug) + 1);
+    }
   }
+}
+
+// 校验 after 决策图满足有向无环（DAG）不变量
+const queue = [...inDegree.entries()].filter(([, deg]) => deg === 0).map(([slug]) => slug);
+let visitedCount = 0;
+for (let head = 0; head < queue.length; head += 1) {
+  const curr = queue[head];
+  visitedCount += 1;
+  for (const next of outEdges.get(curr) ?? []) {
+    const deg = inDegree.get(next) - 1;
+    inDegree.set(next, deg);
+    if (deg === 0) queue.push(next);
+  }
+}
+if (visitedCount !== rows.length) {
+  const cycleNodes = [...inDegree.entries()]
+    .filter(([, deg]) => deg > 0)
+    .map(([slug]) => slug)
+    .sort(compareText);
+  fail(`after graph contains a cycle involving: ${cycleNodes.join(", ")}`);
 }
 
 if (process.exitCode) process.exit(process.exitCode);
@@ -148,9 +211,11 @@ rows.sort((a, b) => {
   const rank = { active: 0, draft: 1, retired: 2 };
   const byStatus = (rank[a.status] ?? 9) - (rank[b.status] ?? 9);
   if (byStatus !== 0) return byStatus;
-  const byUpdated = String(b.updated ?? "").localeCompare(String(a.updated ?? ""));
+  const byUpdated = compareText(String(b.updated ?? ""), String(a.updated ?? ""));
   if (byUpdated !== 0) return byUpdated;
-  return String(a.slug).localeCompare(String(b.slug));
+  const byCreated = compareText(String(b.created ?? ""), String(a.created ?? ""));
+  if (byCreated !== 0) return byCreated;
+  return compareText(String(a.slug), String(b.slug));
 });
 
 const table = [
@@ -217,7 +282,7 @@ const badgeLabel =
 const badge = `  <a href="docs/catalog.md"><img src="https://img.shields.io/badge/Studies-${badgeLabel}-10B981?style=flat-square" alt="Studies" /></a>`;
 
 const byCategory = new Map(CATEGORIES.map((c) => [c.id, []]));
-for (const row of [...rows].sort((a, b) => String(a.slug).localeCompare(String(b.slug)))) {
+for (const row of [...rows].sort((a, b) => compareText(String(a.slug), String(b.slug)))) {
   byCategory.get(row.category)?.push(row);
 }
 
@@ -255,15 +320,21 @@ LightUI/
 ├── products/                 # 📦 产品目录
 │   ├── lab/                  #   🔬 Lab 综合站点（首页 / 作品列表 / 知识图谱 / 思考笔记）
 │   └── genui/                #   🧩 生成式 UI 组件、注册表与 v0 契约
+├── shared/                   # 🧰 跨课题与 Lab 共享原语
+│   └── study-kit/            #   课题独立运行壳层、语种、动效降级与类名工具
 ├── studies/                  # 🧪 ${total} 个独立的交互研究课题目录
 │   ├── intent-cascade/
 │   ├── path-morph/
 │   ├── confirm-taxonomy/
 │   └── ...
+├── tests/                    # ✅ 属性测试与不变量回归套件
 ├── writing/                  # ✍️ 公开设计与交互工程笔记（中英双语）
 ├── skills/                   # 🤖 仓库 Agent 规范与工作流技能
-├── scripts/                  # 🛠️ 自动化同步、静帧抓取与清理脚本
+├── scripts/                  # 🛠️ 自动化同步、类型检查、基准与清理脚本
 │   ├── sync-catalog.mjs      #   自动扫描 study.json 并生成 catalog.md 与 README 标记块
+│   ├── typecheck.mjs         #   全工作区并行增量类型检查与守卫入口
+│   ├── study-vite.mjs        #   独立课题共享 Vite 配置工厂
+│   ├── bench.mjs             #   工具链与运行时热路径性能基准
 │   ├── capture-stage.py      #   自动化 Playwright 舞台静帧导出
 │   └── clean.mjs             #   跨平台清理构建缓存与系统残留文件
 ├── package.json              # 根目录 npm workspace 编排配置
