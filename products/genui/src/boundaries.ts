@@ -11,12 +11,17 @@ export type BoundaryViolation = {
   reason: string;
 };
 
-const PUBLIC_ENTRY = "@lightui/genui";
+const PUBLIC_GENUI_ENTRY = "@lightui/genui";
+const PUBLIC_STUDY_KIT_ENTRY = "@lightui/study-kit";
 
 const GENUI_IMPORT =
-  "products/genui must not import studies/* or products/lab";
+  "products/genui must not import studies/*, products/lab, or shared/study-kit";
 const DEEP_IMPORT =
   "import @lightui/genui only; deep or relative imports into products/genui are not allowed";
+const DEEP_STUDY_KIT_IMPORT =
+  "import @lightui/study-kit only; deep or relative imports into shared/study-kit are not allowed";
+const STUDY_KIT_IMPORT =
+  "shared/study-kit must not import studies/* or products/lab";
 const CONTRACT_IMPORT =
   "read products/genui/contract as files; do not import it";
 const STUDY_TO_STUDY_IMPORT =
@@ -28,6 +33,7 @@ const STUDY_ENTRY_CSS_RULES =
 const STUDY_ENTRY_CSS_RE = /^studies\/[^/]+\/src\/styles\.css$/;
 const GLOBAL_ANCESTOR_CLASSES = new Set(["dark"]);
 const CSS_IDENT_RE = /^[A-Za-z_-][A-Za-z0-9_-]*$/;
+const TS_SPECIFIER_HINT_RE = /\b(?:import|export|require)\b/;
 const MODULE_EXTENSIONS = [
   "",
   ".ts",
@@ -44,10 +50,103 @@ const MODULE_EXTENSIONS = [
   "/index.jsx",
 ];
 
+type CssScanState = { paren: number; bracket: number; inQuote: boolean; escaped: boolean };
+type CssScanAction = (ch: string, index: number, state: CssScanState) => boolean | void;
+
+/** 统一词法扫描器：处理 CSS 字符串引号与引号内外反斜杠转义、圆括号/方括号嵌套深度，消除重复状态机。 */
+function scanCssTopLevel(source: string, onChar: CssScanAction, startIndex = 0): void {
+  let quote: "'" | '"' | null = null;
+  const state: CssScanState = { paren: 0, bracket: 0, inQuote: false, escaped: false };
+  for (let i = startIndex; i < source.length; i += 1) {
+    const ch = source[i]!;
+    if (quote) {
+      state.inQuote = true;
+      if (ch === "\\" && i + 1 < source.length) {
+        if (onChar(ch, i, state) === false) return;
+        i += 1;
+        state.escaped = true;
+        const nextRes = onChar(source[i]!, i, state);
+        state.escaped = false;
+        if (nextRes === false) return;
+        continue;
+      }
+      if (onChar(ch, i, state) === false) return;
+      if (ch === quote) {
+        quote = null;
+        state.inQuote = false;
+      }
+      continue;
+    }
+    if (ch === "\\" && i + 1 < source.length) {
+      if (onChar(ch, i, state) === false) return;
+      i += 1;
+      state.escaped = true;
+      const nextRes = onChar(source[i]!, i, state);
+      state.escaped = false;
+      if (nextRes === false) return;
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch;
+      state.inQuote = true;
+      if (onChar(ch, i, state) === false) return;
+      continue;
+    }
+    if (ch === "(") {
+      state.paren += 1;
+      if (onChar(ch, i, state) === false) return;
+      continue;
+    }
+    if (ch === ")") {
+      state.paren = Math.max(0, state.paren - 1);
+      if (onChar(ch, i, state) === false) return;
+      continue;
+    }
+    if (ch === "[") {
+      state.bracket += 1;
+      if (onChar(ch, i, state) === false) return;
+      continue;
+    }
+    if (ch === "]") {
+      state.bracket = Math.max(0, state.bracket - 1);
+      if (onChar(ch, i, state) === false) return;
+      continue;
+    }
+    if (onChar(ch, i, state) === false) return;
+  }
+}
+
+export function checkWorkspace(files: readonly SourceFile[]): BoundaryViolation[] {
+  const specifiersByPath = new Map<string, string[]>();
+  const getSpecifiers = (file: SourceFile): string[] => {
+    const normalized = normalize(file.path);
+    const cached = specifiersByPath.get(normalized);
+    if (cached) return cached;
+    const specs = extractSpecifiers(normalized, file.source);
+    specifiersByPath.set(normalized, specs);
+    return specs;
+  };
+  return [
+    ...checkBoundariesWithCache(files, getSpecifiers),
+    ...checkStudyStylesWithCache(files, getSpecifiers),
+  ];
+}
+
 export function checkBoundaries(files: readonly SourceFile[]): BoundaryViolation[] {
+  return checkBoundariesWithCache(files, (file) => extractSpecifiers(file.path, file.source));
+}
+
+export function checkStudyStyles(files: readonly SourceFile[]): BoundaryViolation[] {
+  return checkStudyStylesWithCache(files, (file) => extractSpecifiers(file.path, file.source));
+}
+
+function checkBoundariesWithCache(
+  files: readonly SourceFile[],
+  getSpecifiers: (file: SourceFile) => string[],
+): BoundaryViolation[] {
   const violations: BoundaryViolation[] = [];
   for (const file of files) {
-    for (const specifier of extractSpecifiers(file.path, file.source)) {
+    for (const specifier of getSpecifiers(file)) {
       const reason = violationReason(file.path, specifier);
       if (reason) violations.push({ path: file.path, specifier, reason });
     }
@@ -55,7 +154,10 @@ export function checkBoundaries(files: readonly SourceFile[]): BoundaryViolation
   return violations;
 }
 
-export function checkStudyStyles(files: readonly SourceFile[]): BoundaryViolation[] {
+function checkStudyStylesWithCache(
+  files: readonly SourceFile[],
+  getSpecifiers: (file: SourceFile) => string[],
+): BoundaryViolation[] {
   const violations: BoundaryViolation[] = [];
   const fileByPath = new Map<string, SourceFile>();
   const studySlugs = new Set<string>();
@@ -78,7 +180,7 @@ export function checkStudyStyles(files: readonly SourceFile[]): BoundaryViolatio
   const keyframeOwners = new Map<string, Map<string, string>>();
 
   for (const slug of [...studySlugs].sort()) {
-    const importedCss = collectImportedStudyCss(slug, fileByPath);
+    const importedCss = collectImportedStudyCss(slug, fileByPath, getSpecifiers);
     for (const cssPath of importedCss) {
       const cssFile = fileByPath.get(cssPath);
       if (!cssFile) continue;
@@ -118,10 +220,22 @@ function violationReason(filePath: string, specifier: string): string | null {
   if (!zone) return null;
   if (targetsContract(filePath, specifier)) return CONTRACT_IMPORT;
   if (zone === "genui") {
-    return targetsStudiesOrLab(filePath, specifier) ? GENUI_IMPORT : null;
+    return targetsStudiesOrLab(filePath, specifier) || targetsStudyKit(filePath, specifier)
+      ? GENUI_IMPORT
+      : null;
   }
-  if (targetsGenui(filePath, specifier) && !isPublicGenuiEntry(specifier)) {
+  if (zone === "study-kit") {
+    if (targetsStudiesOrLab(filePath, specifier)) return STUDY_KIT_IMPORT;
+    if (targetsGenui(filePath, specifier) && !isPublicEntry(specifier, PUBLIC_GENUI_ENTRY)) {
+      return DEEP_IMPORT;
+    }
+    return null;
+  }
+  if (targetsGenui(filePath, specifier) && !isPublicEntry(specifier, PUBLIC_GENUI_ENTRY)) {
     return DEEP_IMPORT;
+  }
+  if (targetsStudyKit(filePath, specifier) && !isPublicEntry(specifier, PUBLIC_STUDY_KIT_ENTRY)) {
+    return DEEP_STUDY_KIT_IMPORT;
   }
   if (zone === "study") {
     if (targetsLab(filePath, specifier)) return STUDY_TO_LAB_IMPORT;
@@ -133,11 +247,12 @@ function violationReason(filePath: string, specifier: string): string | null {
   return null;
 }
 
-function zoneOf(filePath: string): "genui" | "lab" | "study" | null {
+function zoneOf(filePath: string): "genui" | "lab" | "study" | "study-kit" | null {
   const normalized = normalize(filePath);
   if (isUnder(normalized, "products/genui")) return "genui";
   if (isUnder(normalized, "products/lab")) return "lab";
   if (isUnder(normalized, "studies")) return "study";
+  if (isUnder(normalized, "shared/study-kit")) return "study-kit";
   return null;
 }
 
@@ -150,7 +265,7 @@ function studySlugOf(filePath: string): string | null {
 
 function targetsStudiesOrLab(filePath: string, specifier: string): boolean {
   const pkg = lightuiPackage(specifier);
-  if (pkg !== null) return pkg !== "genui";
+  if (pkg !== null) return pkg !== "genui" && pkg !== "study-kit";
   const resolved = resolveSpecifier(filePath, specifier);
   if (!resolved) return false;
   return isUnder(resolved, "studies") || isUnder(resolved, "products/lab");
@@ -166,7 +281,7 @@ function targetsLab(filePath: string, specifier: string): boolean {
 function targetsOtherStudy(filePath: string, specifier: string, ownSlug: string): boolean {
   const pkg = lightuiPackage(specifier);
   if (pkg !== null) {
-    return pkg !== "genui" && pkg !== "lab" && pkg !== ownSlug;
+    return pkg !== "genui" && pkg !== "lab" && pkg !== "study-kit" && pkg !== ownSlug;
   }
   const resolved = resolveSpecifier(filePath, specifier);
   if (!resolved || !isUnder(resolved, "studies")) return false;
@@ -182,10 +297,17 @@ function targetsGenui(filePath: string, specifier: string): boolean {
   return resolved !== null && isUnder(resolved, "products/genui");
 }
 
+function targetsStudyKit(filePath: string, specifier: string): boolean {
+  const pkg = lightuiPackage(specifier);
+  if (pkg === "study-kit") return true;
+  const resolved = resolveSpecifier(filePath, specifier);
+  return resolved !== null && isUnder(resolved, "shared/study-kit");
+}
+
 function targetsContract(filePath: string, specifier: string): boolean {
   const { path: specPath } = splitSuffix(specifier);
-  if (specPath === PUBLIC_ENTRY) return false;
-  if (specPath.startsWith(`${PUBLIC_ENTRY}/contract`) || specPath.includes("/contract/")) {
+  if (specPath === PUBLIC_GENUI_ENTRY) return false;
+  if (specPath.startsWith(`${PUBLIC_GENUI_ENTRY}/contract`) || specPath.includes("/contract/")) {
     const pkg = lightuiPackage(specifier);
     if (pkg === "genui" || specPath.includes("products/genui/contract")) return true;
   }
@@ -193,9 +315,9 @@ function targetsContract(filePath: string, specifier: string): boolean {
   return resolved !== null && isUnder(resolved, "products/genui/contract");
 }
 
-function isPublicGenuiEntry(specifier: string): boolean {
+function isPublicEntry(specifier: string, entry: string): boolean {
   const { path: specPath, suffix } = splitSuffix(specifier);
-  return !suffix && specPath === PUBLIC_ENTRY;
+  return !suffix && specPath === entry;
 }
 
 function lightuiPackage(specifier: string): string | null {
@@ -213,6 +335,7 @@ function resolveSpecifier(filePath: string, specifier: string): string | null {
   if (
     stripped.startsWith("products/") ||
     stripped.startsWith("studies/") ||
+    stripped.startsWith("shared/") ||
     stripped.startsWith("design/")
   ) {
     return normalize(stripped);
@@ -255,18 +378,25 @@ function extractCssImports(source: string): string[] {
 }
 
 function stripCssComments(source: string): string {
+  if (!source.includes("/*")) return source;
   let out = "";
   let inQuote: "'" | '"' | null = null;
   for (let i = 0; i < source.length; i += 1) {
-    const ch = source[i];
+    const ch = source[i]!;
     if (inQuote) {
       out += ch;
       if (ch === "\\" && i + 1 < source.length) {
         i += 1;
-        out += source[i];
+        out += source[i]!;
       } else if (ch === inQuote) {
         inQuote = null;
       }
+      continue;
+    }
+    if (ch === "\\" && i + 1 < source.length) {
+      out += ch;
+      i += 1;
+      out += source[i]!;
       continue;
     }
     if (ch === "'" || ch === '"') {
@@ -293,56 +423,46 @@ function hasOnlyCssImports(source: string): boolean {
   let i = 0;
   const len = stripped.length;
   while (i < len) {
-    while (i < len && /\s/.test(stripped[i])) i += 1;
+    while (i < len && /\s/.test(stripped[i]!)) i += 1;
     if (i >= len) return true;
-    const rest = stripped.slice(i);
-    if (!/^@import(?:\s|["']|url\()/i.test(rest)) return false;
-    i += "@import".length;
-    let inQuote: "'" | '"' | null = null;
-    let parenDepth = 0;
-    let closed = false;
-    while (i < len) {
-      const ch = stripped[i];
-      if (inQuote) {
-        if (ch === "\\" && i + 1 < len) {
-          i += 2;
-          continue;
+    if (!/^@import(?:\s|["']|url\()/i.test(stripped.slice(i))) return false;
+    let closedAt = -1;
+    let invalid = false;
+    scanCssTopLevel(
+      stripped,
+      (ch, idx, state) => {
+        if (!state.inQuote && !state.escaped && state.paren === 0 && state.bracket === 0) {
+          if (ch === "{" || ch === "}") {
+            invalid = true;
+            return false;
+          }
+          if (ch === ";") {
+            closedAt = idx + 1;
+            return false;
+          }
         }
-        if (ch === inQuote) inQuote = null;
-        i += 1;
-        continue;
-      }
-      if (ch === "'" || ch === '"') {
-        inQuote = ch;
-        i += 1;
-        continue;
-      }
-      if (ch === "(") {
-        parenDepth += 1;
-      } else if (ch === ")") {
-        parenDepth = Math.max(0, parenDepth - 1);
-      } else if (ch === "{" || ch === "}") {
-        return false;
-      } else if (ch === ";" && parenDepth === 0) {
-        i += 1;
-        closed = true;
-        break;
-      }
-      i += 1;
-    }
-    if (!closed) return false;
+        return undefined;
+      },
+      i + "@import".length,
+    );
+    if (invalid || closedAt < 0) return false;
+    i = closedAt;
   }
   return true;
 }
 
-function collectImportedStudyCss(slug: string, fileByPath: ReadonlyMap<string, SourceFile>): string[] {
+function collectImportedStudyCss(
+  slug: string,
+  fileByPath: ReadonlyMap<string, SourceFile>,
+  getSpecifiers: (file: SourceFile) => string[],
+): string[] {
   const prefix = `studies/${slug}/`;
   const visited = new Set<string>();
   const cssFiles = new Set<string>();
   const queue = [`${prefix}src/StudyView.tsx`, `${prefix}src/StageView.tsx`];
 
-  while (queue.length > 0) {
-    const currentPath = queue.shift()!;
+  for (let head = 0; head < queue.length; head += 1) {
+    const currentPath = queue[head]!;
     if (visited.has(currentPath)) continue;
     const file = fileByPath.get(currentPath);
     if (!file) continue;
@@ -350,7 +470,7 @@ function collectImportedStudyCss(slug: string, fileByPath: ReadonlyMap<string, S
     if (currentPath.endsWith(".css") && !STUDY_ENTRY_CSS_RE.test(currentPath)) {
       cssFiles.add(currentPath);
     }
-    for (const specifier of extractSpecifiers(currentPath, file.source)) {
+    for (const specifier of getSpecifiers(file)) {
       const { path: specPath } = splitSuffix(specifier);
       if (!specPath.startsWith(".")) continue;
       const base = resolveRelative(currentPath, specPath);
@@ -397,7 +517,7 @@ function appendSymbolCollisions(
     if (!bySlug || bySlug.size < 2) continue;
     const entries = [...bySlug.entries()].sort((a, b) => a[0].localeCompare(b[0]));
     for (let index = 1; index < entries.length; index += 1) {
-      const [, filePath] = entries[index];
+      const [, filePath] = entries[index]!;
       const peers = entries
         .filter((_, peerIndex) => peerIndex !== index)
         .map(([, peerPath]) => peerPath)
@@ -415,64 +535,29 @@ function extractCssSymbols(source: string): { classes: Set<string>; keyframes: S
   const stripped = stripCssComments(source);
   const classes = new Set<string>();
   const keyframes = new Set<string>();
-
   const blockStack: Array<"at" | "keyframes" | "rule"> = [];
   let keyframesDepth = 0;
   let ruleDepth = 0;
-  let parenDepth = 0;
-  let bracketDepth = 0;
-  let inQuote: "'" | '"' | null = null;
   let prelude = "";
 
-  for (let i = 0; i < stripped.length; i += 1) {
-    const ch = stripped[i];
-    if (inQuote) {
-      if (ruleDepth === 0 && keyframesDepth === 0) prelude += ch;
-      if (ch === "\\" && i + 1 < stripped.length) {
-        i += 1;
-        if (ruleDepth === 0 && keyframesDepth === 0) prelude += stripped[i];
-      } else if (ch === inQuote) {
-        inQuote = null;
-      }
-      continue;
-    }
-    if (ch === "'" || ch === '"') {
-      inQuote = ch;
-      if (ruleDepth === 0 && keyframesDepth === 0) prelude += ch;
-      continue;
-    }
-    if (ch === "(") {
-      parenDepth += 1;
-      if (ruleDepth === 0 && keyframesDepth === 0) prelude += ch;
-      continue;
-    }
-    if (ch === ")") {
-      parenDepth = Math.max(0, parenDepth - 1);
-      if (ruleDepth === 0 && keyframesDepth === 0) prelude += ch;
-      continue;
-    }
-    if (ch === "[") {
-      bracketDepth += 1;
-      if (ruleDepth === 0 && keyframesDepth === 0) prelude += ch;
-      continue;
-    }
-    if (ch === "]") {
-      bracketDepth = Math.max(0, bracketDepth - 1);
-      if (ruleDepth === 0 && keyframesDepth === 0) prelude += ch;
-      continue;
-    }
-    if (ch === "{" && parenDepth === 0 && bracketDepth === 0) {
+  scanCssTopLevel(stripped, (ch, _idx, state) => {
+    const atTop = !state.inQuote && !state.escaped && state.paren === 0 && state.bracket === 0;
+    if (atTop && ch === "{") {
       if (ruleDepth > 0 || keyframesDepth > 0) {
         blockStack.push("rule");
         ruleDepth += 1;
         prelude = "";
-        continue;
+        return;
       }
       const header = prelude.trim();
       prelude = "";
-      const keyframeMatch = /^@(?:-webkit-)?keyframes\s+([A-Za-z_-][A-Za-z0-9_-]*)\b/i.exec(header);
-      if (keyframeMatch) {
-        keyframes.add(keyframeMatch[1]);
+      const keyframeMatch =
+        /^@(?:-webkit-)?keyframes\s+(?:"([^"]+)"|'([^']+)'|([A-Za-z_-][A-Za-z0-9_-]*))$/i.exec(
+          header,
+        );
+      const keyframeName = keyframeMatch?.[1] || keyframeMatch?.[2] || keyframeMatch?.[3];
+      if (keyframeName) {
+        keyframes.add(keyframeName);
         blockStack.push("keyframes");
         keyframesDepth += 1;
       } else if (header.startsWith("@")) {
@@ -482,210 +567,180 @@ function extractCssSymbols(source: string): { classes: Set<string>; keyframes: S
         blockStack.push("rule");
         ruleDepth += 1;
       }
-      continue;
+      return;
     }
-    if (ch === "}" && parenDepth === 0 && bracketDepth === 0) {
+    if (atTop && ch === "}") {
       const popped = blockStack.pop();
       if (popped === "keyframes") keyframesDepth = Math.max(0, keyframesDepth - 1);
       else if (popped === "rule") ruleDepth = Math.max(0, ruleDepth - 1);
       prelude = "";
-      continue;
+      return;
     }
-    if (ch === ";" && parenDepth === 0 && bracketDepth === 0 && ruleDepth === 0 && keyframesDepth === 0) {
+    if (atTop && ch === ";" && ruleDepth === 0 && keyframesDepth === 0) {
       prelude = "";
-      continue;
+      return;
     }
     if (ruleDepth === 0 && keyframesDepth === 0) {
       prelude += ch;
     }
-  }
+  });
 
   return { classes, keyframes };
 }
 
 function extractTopLevelClasses(selectorList: string, out: Set<string>): void {
   for (const complex of splitTopLevel(selectorList, ",")) {
-    const compounds = splitCompounds(complex);
-    for (const compound of compounds) {
-      const found = extractPrimaryClassesFromCompound(compound);
-      if (found.length > 0) {
-        for (const name of found) out.add(name);
-        break;
+    extractClassesFromCompounds(splitCompounds(complex), 0, out);
+  }
+}
+
+function extractClassesFromCompounds(
+  compounds: string[],
+  index: number,
+  out: Set<string>,
+  depth = 0,
+): void {
+  for (let i = index; i < compounds.length; i += 1) {
+    const trimmed = compounds[i]!.trim();
+    if (!trimmed) continue;
+
+    const group = depth < 8 ? extractSelectorGroup(trimmed) : null;
+    if (group !== null) {
+      // 逐分支展开 compound 内首个顶层 :is(...) / :where(...)，保留前后缀并递归展开；
+      // 若某分支展开后仅含全局祖先类（如 .dark），继续向后续 compound 推进。
+      for (const branch of splitTopLevel(group.inner, ",")) {
+        const branchCompounds = splitCompounds(branch);
+        let expanded: string[];
+        if (branchCompounds.length === 0) {
+          const merged = `${group.prefix}${group.suffix}`.trim();
+          expanded = merged ? [merged] : [];
+        } else {
+          expanded = [...branchCompounds];
+          const lastIdx = expanded.length - 1;
+          expanded[lastIdx] = `${group.prefix}${expanded[lastIdx]!}${group.suffix}`;
+        }
+        const branchClasses = new Set<string>();
+        extractClassesFromCompounds(expanded, 0, branchClasses, depth + 1);
+        if (branchClasses.size > 0) {
+          for (const name of branchClasses) out.add(name);
+        } else {
+          extractClassesFromCompounds(compounds, i + 1, out, depth);
+        }
       }
+      return;
+    }
+
+    const found = extractPrimaryClassesFromCompound(trimmed);
+    if (found.length > 0) {
+      for (const name of found) out.add(name);
+      return;
     }
   }
 }
 
-function extractPrimaryClassesFromCompound(compound: string): string[] {
-  const trimmed = compound.trim();
-  if (!trimmed) return [];
-
-  const leadingGroup = extractLeadingSelectorGroup(trimmed);
-  if (leadingGroup !== null) {
-    const nested = new Set<string>();
-    extractTopLevelClasses(leadingGroup, nested);
-    return [...nested];
-  }
-
+function extractPrimaryClassesFromCompound(trimmed: string): string[] {
   const stripped = stripSelectorGroupsAndAttrs(trimmed);
   const tokens = stripped.match(/\.[^\s.#:\[>+~]+/g);
   if (!tokens) return [];
 
+  const valid: string[] = [];
   for (const token of tokens) {
     const rawName = token.slice(1);
     if (rawName.includes("\\") || !CSS_IDENT_RE.test(rawName)) continue;
     if (GLOBAL_ANCESTOR_CLASSES.has(rawName)) continue;
-    return [rawName];
+    valid.push(rawName);
   }
-  return [];
+  if (valid.length === 0) return [];
+  if (valid.length === 1) return valid;
+  // 复合选择器（如 .chart-bar.is-on）：以首个非状态前缀类作为主命名空间，
+  // 同时登记排序后的复合签名以捕获跨课题的 .a.b 与 .b.a 顺序置换冲突。
+  const primary = valid.find((name) => !name.startsWith("is-")) ?? valid[0]!;
+  const canonicalCompound = [...new Set(valid)].sort().join(".");
+  return canonicalCompound === primary ? [primary] : [primary, canonicalCompound];
 }
 
-function extractLeadingSelectorGroup(compound: string): string | null {
-  const match = /^:(?:is|where)\(/i.exec(compound);
-  if (!match) return null;
-  let depth = 0;
-  let inQuote: "'" | '"' | null = null;
-  for (let i = match[0].length - 1; i < compound.length; i += 1) {
-    const ch = compound[i];
-    if (inQuote) {
-      if (ch === "\\" && i + 1 < compound.length) i += 1;
-      else if (ch === inQuote) inQuote = null;
-      continue;
+function extractSelectorGroup(
+  compound: string,
+): { prefix: string; inner: string; suffix: string } | null {
+  let groupStart = -1;
+  let openParen = -1;
+  let innerStart = -1;
+  scanCssTopLevel(compound, (ch, idx, state) => {
+    if (!state.inQuote && !state.escaped && state.paren === 0 && state.bracket === 0 && ch === ":") {
+      const match = /^:(?:is|where)\(/i.exec(compound.slice(idx));
+      if (match) {
+        groupStart = idx;
+        openParen = idx + match[0].length - 1;
+        innerStart = idx + match[0].length;
+        return false;
+      }
     }
-    if (ch === "'" || ch === '"') {
-      inQuote = ch;
-      continue;
-    }
-    if (ch === "(") depth += 1;
-    else if (ch === ")") {
-      depth -= 1;
-      if (depth === 0) return compound.slice(match[0].length, i);
-    }
-  }
-  return null;
+    return undefined;
+  });
+  if (groupStart < 0) return null;
+  let endIndex = -1;
+  scanCssTopLevel(
+    compound,
+    (ch, idx, state) => {
+      if (!state.inQuote && !state.escaped && ch === ")" && state.paren === 0) {
+        endIndex = idx;
+        return false;
+      }
+      return undefined;
+    },
+    openParen,
+  );
+  if (endIndex < 0) return null;
+  return {
+    prefix: compound.slice(0, groupStart),
+    inner: compound.slice(innerStart, endIndex),
+    suffix: compound.slice(endIndex + 1),
+  };
 }
 
 function stripSelectorGroupsAndAttrs(compound: string): string {
   let out = "";
-  let inQuote: "'" | '"' | null = null;
-  let parenDepth = 0;
-  let bracketDepth = 0;
-  for (let i = 0; i < compound.length; i += 1) {
-    const ch = compound[i];
-    if (inQuote) {
-      if (ch === "\\" && i + 1 < compound.length) {
-        i += 1;
-      } else if (ch === inQuote) {
-        inQuote = null;
-      }
-      continue;
-    }
-    if (ch === "'" || ch === '"') {
-      inQuote = ch;
-      continue;
-    }
-    if (ch === "(") {
-      parenDepth += 1;
-      continue;
-    }
-    if (ch === ")") {
-      parenDepth = Math.max(0, parenDepth - 1);
-      continue;
-    }
-    if (ch === "[") {
-      bracketDepth += 1;
-      continue;
-    }
-    if (ch === "]") {
-      bracketDepth = Math.max(0, bracketDepth - 1);
-      continue;
-    }
-    if (parenDepth === 0 && bracketDepth === 0) {
+  scanCssTopLevel(compound, (ch, _idx, state) => {
+    if (!state.inQuote && state.paren === 0 && state.bracket === 0 && (state.escaped || (ch !== ")" && ch !== "]"))) {
       out += ch;
     }
-  }
+  });
   return out;
 }
 
 function splitTopLevel(input: string, delimiter: string): string[] {
   const parts: string[] = [];
-  let inQuote: "'" | '"' | null = null;
-  let parenDepth = 0;
-  let bracketDepth = 0;
-  let current = "";
-  for (let i = 0; i < input.length; i += 1) {
-    const ch = input[i];
-    if (inQuote) {
-      current += ch;
-      if (ch === "\\" && i + 1 < input.length) {
-        i += 1;
-        current += input[i];
-      } else if (ch === inQuote) {
-        inQuote = null;
-      }
-      continue;
+  let start = 0;
+  scanCssTopLevel(input, (ch, idx, state) => {
+    if (!state.inQuote && !state.escaped && ch === delimiter && state.paren === 0 && state.bracket === 0) {
+      parts.push(input.slice(start, idx));
+      start = idx + 1;
     }
-    if (ch === "'" || ch === '"') {
-      inQuote = ch;
-      current += ch;
-      continue;
-    }
-    if (ch === "(") parenDepth += 1;
-    else if (ch === ")") parenDepth = Math.max(0, parenDepth - 1);
-    else if (ch === "[") bracketDepth += 1;
-    else if (ch === "]") bracketDepth = Math.max(0, bracketDepth - 1);
-    else if (ch === delimiter && parenDepth === 0 && bracketDepth === 0) {
-      parts.push(current);
-      current = "";
-      continue;
-    }
-    current += ch;
-  }
-  if (current) parts.push(current);
+  });
+  const tail = input.slice(start);
+  if (tail) parts.push(tail);
   return parts;
 }
 
 function splitCompounds(selector: string): string[] {
   const parts: string[] = [];
-  let inQuote: "'" | '"' | null = null;
-  let parenDepth = 0;
-  let bracketDepth = 0;
-  let current = "";
-  for (let i = 0; i < selector.length; i += 1) {
-    const ch = selector[i];
-    if (inQuote) {
-      current += ch;
-      if (ch === "\\" && i + 1 < selector.length) {
-        i += 1;
-        current += selector[i];
-      } else if (ch === inQuote) {
-        inQuote = null;
-      }
-      continue;
+  let start = 0;
+  scanCssTopLevel(selector, (ch, idx, state) => {
+    if (!state.inQuote && !state.escaped && state.paren === 0 && state.bracket === 0 && /[\s>+~]/.test(ch)) {
+      const seg = selector.slice(start, idx).trim();
+      if (seg) parts.push(seg);
+      start = idx + 1;
     }
-    if (ch === "'" || ch === '"') {
-      inQuote = ch;
-      current += ch;
-      continue;
-    }
-    if (ch === "(") parenDepth += 1;
-    else if (ch === ")") parenDepth = Math.max(0, parenDepth - 1);
-    else if (ch === "[") bracketDepth += 1;
-    else if (ch === "]") bracketDepth = Math.max(0, bracketDepth - 1);
-    else if (parenDepth === 0 && bracketDepth === 0 && /[\s>+~]/.test(ch)) {
-      if (current.trim()) parts.push(current.trim());
-      current = "";
-      continue;
-    }
-    current += ch;
-  }
-  if (current.trim()) parts.push(current.trim());
+  });
+  const tail = selector.slice(start).trim();
+  if (tail) parts.push(tail);
   return parts;
 }
 
 function extractTsSpecifiers(filePath: string, source: string): string[] {
+  if (!TS_SPECIFIER_HINT_RE.test(source)) return [];
   const kind = scriptKind(filePath);
-  const sourceFile = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true, kind);
+  const sourceFile = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, false, kind);
   const specs: string[] = [];
   const visit = (node: ts.Node) => {
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) {

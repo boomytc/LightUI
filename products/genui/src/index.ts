@@ -16,6 +16,7 @@ export {
   ROUTE_SURFACES,
   SUPPORTED_PROP_TYPES,
   classifyNativeRoute,
+  createJsonObjectStream,
   isPendingJsonFence,
   readClosedJsonObject,
   stripJsonCodeFence,
@@ -24,6 +25,7 @@ export {
 export type {
   ClosedJsonObject,
   ComponentPropsSchema,
+  JsonObjectStream,
   NativeRouteCommit,
   PropFieldSchema,
   RouteComponentSchema,

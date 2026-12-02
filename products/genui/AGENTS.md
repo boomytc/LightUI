@@ -19,10 +19,11 @@ Other packages may import `@lightui/genui`, which resolves to `src/index.ts`.
 `package.json` `exports` exposes that path only.
 
 Do not import `src/components/*`, `src/registry.ts`, `contract/*`, or any
-`@lightui/genui/...` subpath. Studies and `products/lab` follow the same rule.
-`npm run typecheck` and `npm run build` fail when a scanned file breaks it.
+`@lightui/genui/...` subpath. Studies, `products/lab`, and `shared/study-kit`
+follow the same rule. `npm run typecheck` and `npm run build` fail when a
+scanned file breaks it.
 
-This package does not import `studies/*` or `products/lab`.
+This package does not import `studies/*`, `products/lab`, or `shared/study-kit`.
 
 ## Contract
 

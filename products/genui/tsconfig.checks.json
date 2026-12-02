@@ -6,9 +6,11 @@
   "include": [
     "src/boundaries.ts",
     "src/check-contract.ts",
+    "src/check-runners.ts",
     "src/check-workspace-boundaries.ts",
     "src/contract-diff.ts",
-    "src/read-sources.ts"
+    "src/read-sources.ts",
+    "../../scripts/run-genui-checks.ts"
   ],
   "exclude": []
 }

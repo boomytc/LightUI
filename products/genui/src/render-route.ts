@@ -135,16 +135,22 @@ export type ClosedJsonObject =
   | { status: "closed"; value: Record<string, unknown> }
   | { status: "malformed"; raw: string; reason: string };
 
+export type JsonObjectStream = {
+  push: (chunk: string) => ClosedJsonObject;
+  status: () => ClosedJsonObject;
+  reset: () => void;
+};
+
 const TYPE_CHECK: Readonly<Record<SupportedPropType, (value: unknown) => boolean>> = {
   string: (value) => typeof value === "string",
   number: (value) => typeof value === "number" && Number.isFinite(value),
   integer: (value) => typeof value === "number" && Number.isInteger(value),
   boolean: (value) => typeof value === "boolean",
   array: (value) => Array.isArray(value),
-  object: (value) => value !== null && typeof value === "object" && !Array.isArray(value),
+  object: (value) => isPlainObject(value),
 };
 
-const OPENING_JSON_FENCE = /^\s*```(?:json)?(?:[ \t]*\r?\n|[ \t]+(?=\{))/i;
+const OPENING_JSON_FENCE = /^\s*```(?:json)?(?:[ \t]*\r?\n|[ \t]*(?=\{))/i;
 const PENDING_JSON_FENCE = /^\s*(?:`{1,3}|```(?:j(?:s(?:o)?)?|(?:json)?[ \t]*\r?))$/i;
 
 /**
@@ -153,22 +159,22 @@ const PENDING_JSON_FENCE = /^\s*(?:`{1,3}|```(?:j(?:s(?:o)?)?|(?:json)?[ \t]*\r?
  * so backticks inside an incomplete streamed string are never truncated.
  */
 export function stripJsonCodeFence(source: string): string {
-  const withoutBom = source.replace(/^\uFEFF/, "");
+  const withoutBom = stripLeadingBom(source);
   const open = OPENING_JSON_FENCE.exec(withoutBom);
   if (!open) return withoutBom;
   const body = withoutBom.slice(open[0].length);
-  const closed = closedObjectPrefix(body);
-  if (!closed) return body;
-  const start = body.search(/\S/);
-  const after = body.slice(start + closed.length);
-  if (/^\s*```[ \t]*\s*$/.test(after)) return body.slice(0, start + closed.length);
+  const start = firstNonWhitespace(body, 0);
+  if (start < 0 || body[start] !== "{") return body;
+  const end = findClosedObjectEnd(body, start);
+  if (end < 0) return body;
+  const after = body.slice(end);
+  if (/^\s*```[ \t]*\s*$/.test(after)) return body.slice(0, end);
   return body;
 }
 
 /** True while the buffer only contains an incomplete opening ``` / ```json fence. */
 export function isPendingJsonFence(source: string): boolean {
-  const withoutBom = source.replace(/^\uFEFF/, "");
-  return PENDING_JSON_FENCE.test(withoutBom);
+  return PENDING_JSON_FENCE.test(stripLeadingBom(source));
 }
 
 export function validateComponentProps(schema: ComponentPropsSchema, props: unknown): RouteSchemaError[] {
@@ -196,10 +202,22 @@ export function classifyNativeRoute(
   if (errors.length > 0) {
     return hostError(ROUTE_ERROR_INVALID_PROPS, requestedComponent, errors);
   }
+  const committed: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(props as Record<string, unknown>)) {
+    if (value !== undefined) {
+      // 使用 defineProperty 安全写入自有属性，防止 __proto__ 触发原型链 setter 污染原型。
+      Object.defineProperty(committed, key, {
+        value,
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
+    }
+  }
   return {
     status: "commit",
     name: known.name,
-    props: { ...(props as Record<string, unknown>) },
+    props: committed,
   };
 }
 
@@ -210,42 +228,143 @@ export function classifyNativeRoute(
  * syntax fails JSON.parse resolves to `malformed` instead of remaining pending.
  */
 export function readClosedJsonObject(buffer: string): ClosedJsonObject {
-  const withoutBom = buffer.replace(/^\uFEFF/, "");
-  if (!/\S/.test(withoutBom)) return { status: "pending" };
-  if (isPendingJsonFence(withoutBom)) return { status: "pending" };
+  const withoutBom = stripLeadingBom(buffer);
+  const firstWs = firstNonWhitespace(withoutBom, 0);
+  if (firstWs < 0) return { status: "pending" };
+  if (PENDING_JSON_FENCE.test(withoutBom)) return { status: "pending" };
 
-  const normalized = stripJsonCodeFence(withoutBom);
-  const start = normalized.search(/\S/);
+  const open = OPENING_JSON_FENCE.exec(withoutBom);
+  const bodyStart = open ? open[0].length : 0;
+  const start = firstNonWhitespace(withoutBom, bodyStart);
   if (start < 0) return { status: "pending" };
-  if (normalized[start] !== "{") {
+  if (withoutBom[start] !== "{") {
     return {
       status: "malformed",
-      raw: normalized.trim(),
+      raw: withoutBom.slice(bodyStart).trim(),
       reason: "JSON packet must start with '{'",
     };
   }
 
-  const candidate = closedObjectPrefix(normalized);
-  if (!candidate) return { status: "pending" };
+  const end = findClosedObjectEnd(withoutBom, start);
+  if (end < 0) return { status: "pending" };
 
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(candidate);
-  } catch (error) {
-    return {
-      status: "malformed",
-      raw: candidate,
-      reason: error instanceof Error ? error.message : "invalid JSON",
-    };
-  }
-  if (!isPlainObject(parsed)) {
-    return {
-      status: "malformed",
-      raw: candidate,
-      reason: `JSON packet must be an object, got ${describeValueType(parsed)}`,
-    };
-  }
-  return { status: "closed", value: parsed };
+  return parseClosedCandidate(withoutBom.slice(start, end));
+}
+
+/**
+ * 增量流式 JSON 对象读取器：均摊 O(N) 扫描每个分块，
+ * 且对任意分块划分在每个前缀上与 readClosedJsonObject 保持严格等价。
+ */
+export function createJsonObjectStream(): JsonObjectStream {
+  let bomChecked = false;
+  let buffer = "";
+  let bodyStart = -1;
+  let jsonStart = -1;
+  let scanPos = 0;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  let settled = false;
+  let nonObjectMalformed = false;
+  let current: ClosedJsonObject = { status: "pending" };
+
+  const reset = () => {
+    bomChecked = false;
+    buffer = "";
+    bodyStart = -1;
+    jsonStart = -1;
+    scanPos = 0;
+    depth = 0;
+    inString = false;
+    escaped = false;
+    settled = false;
+    nonObjectMalformed = false;
+    current = { status: "pending" };
+  };
+
+  const push = (chunk: string): ClosedJsonObject => {
+    if (settled) return current;
+    if (chunk.length === 0) return current;
+
+    let incoming = chunk;
+    if (!bomChecked) {
+      bomChecked = true;
+      if (incoming.charCodeAt(0) === 0xfeff) {
+        incoming = incoming.slice(1);
+        if (incoming.length === 0) return current;
+      }
+    }
+
+    buffer += incoming;
+
+    if (nonObjectMalformed) {
+      current = {
+        status: "malformed",
+        raw: buffer.slice(bodyStart).trim(),
+        reason: "JSON packet must start with '{'",
+      };
+      return current;
+    }
+
+    if (jsonStart < 0) {
+      if (bodyStart < 0) {
+        const first = firstNonWhitespace(buffer, scanPos);
+        if (first < 0) {
+          scanPos = buffer.length;
+          return current;
+        }
+        if (PENDING_JSON_FENCE.test(buffer)) return current;
+        const open = OPENING_JSON_FENCE.exec(buffer);
+        bodyStart = open ? open[0].length : 0;
+        scanPos = bodyStart;
+      }
+
+      const start = firstNonWhitespace(buffer, scanPos);
+      if (start < 0) {
+        scanPos = buffer.length;
+        return current;
+      }
+      if (buffer[start] !== "{") {
+        nonObjectMalformed = true;
+        current = {
+          status: "malformed",
+          raw: buffer.slice(bodyStart).trim(),
+          reason: "JSON packet must start with '{'",
+        };
+        return current;
+      }
+      jsonStart = start;
+      scanPos = start;
+    }
+
+    for (let i = scanPos; i < buffer.length; i += 1) {
+      const ch = buffer[i];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === "\\") escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') inString = true;
+      else if (ch === "{") depth += 1;
+      else if (ch === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          current = parseClosedCandidate(buffer.slice(jsonStart, i + 1));
+          settled = true;
+          return current;
+        }
+      }
+    }
+    scanPos = buffer.length;
+    return current;
+  };
+
+  return {
+    push,
+    status: () => current,
+    reset,
+  };
 }
 
 function validateObjectAgainstSchema(
@@ -296,7 +415,7 @@ function validateFieldValue(
     });
     return;
   }
-  if (field.enum && !field.enum.includes(value)) {
+  if (field.enum && !field.enum.some((item) => sameJsonValue(item, value))) {
     errors.push({
       path,
       code: "type",
@@ -329,17 +448,85 @@ function describeValueType(value: unknown): string {
     if (!Number.isFinite(value)) return "infinity";
     return "number";
   }
+  if (typeof value === "object") {
+    if (isPlainObject(value)) return "object";
+    const proto = Object.getPrototypeOf(value) as { constructor?: unknown } | null;
+    const ctorName =
+      proto && typeof proto.constructor === "function" && typeof proto.constructor.name === "string"
+        ? proto.constructor.name
+        : "";
+    return ctorName && ctorName !== "Object" ? ctorName : "non-plain-object";
+  }
   return typeof value;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
+  if (value === null || typeof value !== "object") return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
 }
 
-/** The first complete top-level `{...}` in the buffer, or null while open. */
-function closedObjectPrefix(buffer: string): string | null {
-  const start = buffer.search(/\S/);
-  if (start < 0 || buffer[start] !== "{") return null;
+function sameJsonValue(a: unknown, b: unknown): boolean {
+  if (a === b || Object.is(a, b)) return true;
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i += 1) {
+      if (!sameJsonValue(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  if (isPlainObject(a) && isPlainObject(b)) {
+    const keysA = Object.keys(a);
+    const keysB = Object.keys(b);
+    if (keysA.length !== keysB.length) return false;
+    for (const key of keysA) {
+      if (!Object.hasOwn(b, key) || !sameJsonValue(a[key], b[key])) return false;
+    }
+    return true;
+  }
+  return false;
+}
+
+function stripLeadingBom(source: string): string {
+  return source.charCodeAt(0) === 0xfeff ? source.slice(1) : source;
+}
+
+function firstNonWhitespace(source: string, from: number): number {
+  for (let i = from; i < source.length; i += 1) {
+    const code = source.charCodeAt(i);
+    if (code === 0x20 || code === 0x09 || code === 0x0a || code === 0x0d || code === 0x0c || code === 0x0b) {
+      continue;
+    }
+    if (code > 0x7f && /\s/.test(source[i]!)) continue;
+    return i;
+  }
+  return -1;
+}
+
+function parseClosedCandidate(candidate: string): ClosedJsonObject {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(candidate);
+  } catch (error) {
+    return {
+      status: "malformed",
+      raw: candidate,
+      reason: error instanceof Error ? error.message : "invalid JSON",
+    };
+  }
+  if (!isPlainObject(parsed)) {
+    return {
+      status: "malformed",
+      raw: candidate,
+      reason: `JSON packet must be an object, got ${describeValueType(parsed)}`,
+    };
+  }
+  return { status: "closed", value: parsed };
+}
+
+/** 返回从 start 开始的第一个平衡顶层 `{...}` 的结束索引（不含），未闭合时返回 -1。 */
+function findClosedObjectEnd(buffer: string, start: number): number {
+  if (start < 0 || buffer[start] !== "{") return -1;
   let depth = 0;
   let inString = false;
   let escaped = false;
@@ -355,10 +542,10 @@ function closedObjectPrefix(buffer: string): string | null {
     else if (ch === "{") depth += 1;
     else if (ch === "}") {
       depth -= 1;
-      if (depth === 0) return buffer.slice(start, i + 1);
+      if (depth === 0) return i + 1;
     }
   }
-  return null;
+  return -1;
 }
 
 function hostError(

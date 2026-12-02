@@ -3,14 +3,18 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { SourceFile } from "./boundaries";
 
-const ROOTS = ["products/genui", "products/lab", "studies"];
+const ROOTS = ["products/genui", "products/lab", "studies", "shared"] as const;
 const SKIP_DIRS = new Set(["node_modules", "dist", ".cache", "references"]);
 const EXTS = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".css"]);
 
-export function readWorkspaceSources(repoRoot: string): SourceFile[] {
+export function readWorkspaceSources(
+  repoRoot: string,
+  roots: readonly string[] = ROOTS,
+): SourceFile[] {
   const files: SourceFile[] = [];
-  for (const root of ROOTS) {
+  for (const root of roots) {
     const absolute = path.join(repoRoot, root);
+    if (!fs.existsSync(absolute)) continue;
     walk(absolute, repoRoot, files);
   }
   files.sort((a, b) => a.path.localeCompare(b.path));

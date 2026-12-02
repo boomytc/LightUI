@@ -14,7 +14,7 @@ import { registry, Text } from "@lightui/genui";
 
 它指向 `src/index.ts`。`package.json` 的 `exports` 只暴露这一条。不要引用 `src/components/*`、`src/registry.ts` 或 `contract/*`。
 
-`products/genui` 不引用 `studies/*` 或 `products/lab`。study 和 lab 也不能钻进本包的内部路径。`npm run typecheck` 与 `npm run build` 会检查这三条方向，违规即失败。
+`products/genui` 不引用 `studies/*`、`products/lab` 或 `shared/study-kit`。study、lab 与 `shared/study-kit` 也不能钻进本包的内部路径。`npm run typecheck` 与 `npm run build` 会检查这些方向，违规即失败。
 
 ## 契约
 

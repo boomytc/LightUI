@@ -73,7 +73,7 @@ function schemaErrors(label: string, props: unknown): string[] {
   for (const [key, field] of Object.entries(props.properties)) {
     errors.push(...fieldSchemaErrors(`${label} props.properties.${key}`, field));
   }
-  if (!Array.isArray(props.required) || !props.required.every((item) => typeof item === "string")) {
+  if (!isStringArray(props.required)) {
     errors.push(`${label} props.required must be a string array`);
     return errors;
   }
@@ -94,30 +94,83 @@ function fieldSchemaErrors(label: string, field: unknown): string[] {
     );
     return errors;
   }
+  if (field.enum !== undefined) {
+    if (!Array.isArray(field.enum) || field.enum.length === 0) {
+      errors.push(`${label}.enum must be a non-empty array`);
+    } else {
+      for (let i = 0; i < field.enum.length; i += 1) {
+        if (!(i in field.enum) || !matchesPropType(field.type, field.enum[i])) {
+          errors.push(`${label}.enum[${i}] must match type ${field.type}`);
+        }
+      }
+    }
+  }
   if (field.type === "array" && field.items !== undefined) {
     errors.push(...fieldSchemaErrors(`${label}.items`, field.items));
   }
-  if (field.type === "object" && field.properties !== undefined) {
-    if (!isRecord(field.properties)) {
-      errors.push(`${label}.properties must be an object`);
-    } else {
-      for (const [childKey, childField] of Object.entries(field.properties)) {
-        errors.push(...fieldSchemaErrors(`${label}.properties.${childKey}`, childField));
+  if (field.type === "object") {
+    if (field.additionalProperties !== undefined && typeof field.additionalProperties !== "boolean") {
+      errors.push(`${label}.additionalProperties must be a boolean`);
+    }
+    let validProperties: Record<string, unknown> | null = null;
+    if (field.properties !== undefined) {
+      if (!isRecord(field.properties)) {
+        errors.push(`${label}.properties must be an object`);
+      } else {
+        validProperties = field.properties;
+        for (const [childKey, childField] of Object.entries(field.properties)) {
+          errors.push(...fieldSchemaErrors(`${label}.properties.${childKey}`, childField));
+        }
       }
-      if (field.required !== undefined) {
-        if (!Array.isArray(field.required) || !field.required.every((item) => typeof item === "string")) {
-          errors.push(`${label}.required must be a string array`);
-        } else {
-          for (const key of field.required) {
-            if (!Object.hasOwn(field.properties, key)) {
-              errors.push(`${label} required prop ${key} is missing from properties`);
-            }
+    }
+    if (field.required !== undefined) {
+      if (!isStringArray(field.required)) {
+        errors.push(`${label}.required must be a string array`);
+      } else if (field.required.length > 0 && !validProperties) {
+        errors.push(`${label}.required requires properties to be declared`);
+      } else if (validProperties) {
+        for (const key of field.required) {
+          if (!Object.hasOwn(validProperties, key)) {
+            errors.push(`${label} required prop ${key} is missing from properties`);
           }
         }
       }
     }
   }
   return errors;
+}
+
+function isStringArray(value: unknown): value is string[] {
+  if (!Array.isArray(value)) return false;
+  for (let i = 0; i < value.length; i += 1) {
+    if (typeof value[i] !== "string") return false;
+  }
+  return true;
+}
+
+function matchesPropType(propType: string, value: unknown): boolean {
+  switch (propType) {
+    case "string":
+      return typeof value === "string";
+    case "number":
+      return typeof value === "number" && Number.isFinite(value);
+    case "integer":
+      return typeof value === "number" && Number.isInteger(value);
+    case "boolean":
+      return typeof value === "boolean";
+    case "array":
+      return Array.isArray(value);
+    case "object":
+      return isPlainObject(value);
+    default:
+      return false;
+  }
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== "object") return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
 }
 
 function sameJson(a: unknown, b: unknown): boolean {

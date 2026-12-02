@@ -259,6 +259,10 @@ export function validateSandboxCallback(name: unknown, args: unknown): SandboxCa
         };
       }
       const raw = callback.url.trim ? url.trim() : url;
+      // 在 new URL 解析前拒绝包含控制字符或空白的地址，避免 WHATWG 自动剥离 \t/\r/\n 绕过 authority 校验。
+      if (/[\u0000-\u001f\u007f\s]/.test(raw)) {
+        return { ok: false, name: callback.name, code: "invalid_url", reason: "url 不是合法地址" };
+      }
       let parsed: URL;
       try {
         parsed = new URL(raw);
@@ -325,9 +329,16 @@ function valueMatchesField(field: SandboxFieldName, value: unknown): boolean {
 }
 
 function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((item) => typeof item === "string");
+  if (!Array.isArray(value)) return false;
+  // 用索引循环检查每个槽位，拦截稀疏数组空洞（every 会跳过空洞）。
+  for (let i = 0; i < value.length; i += 1) {
+    if (typeof value[i] !== "string") return false;
+  }
+  return true;
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  if (value === null || typeof value !== "object") return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
 }
