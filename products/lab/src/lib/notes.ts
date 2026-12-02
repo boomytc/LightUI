@@ -45,7 +45,9 @@ function toNote(path: string, raw: string): Note & { locale: Locale } {
 }
 
 function compareNotes(a: Note, b: Note): number {
-  return compareDayDesc(a.updated, b.updated) || a.slug.localeCompare(b.slug);
+  const byUpdated = compareDayDesc(a.updated, b.updated);
+  if (byUpdated !== 0) return byUpdated;
+  return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0;
 }
 
 const parsed = Object.entries(noteModules).map(([path, raw]) => toNote(path, raw));
@@ -114,18 +116,4 @@ export function filterNotes(
       );
     });
   });
-}
-
-export function getAdjacentNotes(
-  slug: string,
-  locale: Locale,
-): { prev: Note | null; next: Note | null } {
-  const all = loadNotes(locale);
-  const idx = all.findIndex((n) => n.slug === slug);
-  if (idx === -1) return { prev: null, next: null };
-
-  const prev = idx > 0 ? all[idx - 1] ?? null : null;
-  const next = idx < all.length - 1 ? all[idx + 1] ?? null : null;
-
-  return { prev, next };
 }

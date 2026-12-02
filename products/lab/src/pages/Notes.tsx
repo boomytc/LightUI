@@ -1,87 +1,26 @@
-import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { NoteCard } from "../components/NoteCard";
 import { Page } from "../components/Page";
 import { PageHero } from "../components/PageHero";
-import { CATEGORIES, type CategoryId } from "../lib/categories";
+import { CATEGORIES } from "../lib/categories";
 import { messages } from "../lib/i18n";
-import { updateSearchParams, useSearchParams } from "../lib/nav";
 import { filterNotes, loadNotes } from "../lib/notes";
 import { usePrefs } from "../lib/prefs";
-
-function resolveCategory(raw: string | null): CategoryId {
-  return CATEGORIES.some((c) => c.id === raw) ? (raw as CategoryId) : "all";
-}
+import { useSearchFilterSync } from "../lib/use-search-sync";
 
 export function Notes() {
   const { locale } = usePrefs();
   const copy = messages(locale);
   const allNotes = loadNotes(locale);
 
-  const searchParams = useSearchParams();
-  const [category, setCategory] = useState<CategoryId>(() =>
-    resolveCategory(searchParams.get("category")),
-  );
-  const [query, setQuery] = useState(() => searchParams.get("q") || "");
-  const syncTimerRef = useRef<number | null>(null);
-  const lastSyncedSearchRef = useRef<string>(searchParams.toString());
-
-  const cancelPendingQuerySync = () => {
-    if (syncTimerRef.current !== null) {
-      window.clearTimeout(syncTimerRef.current);
-      syncTimerRef.current = null;
-    }
-  };
-
-  const commitSearchParams = (updates: Record<string, string | null | undefined>) => {
-    updateSearchParams(updates, { replace: true });
-    lastSyncedSearchRef.current = new URLSearchParams(window.location.search).toString();
-  };
-
-  useEffect(() => {
-    const currentSearch = searchParams.toString();
-    if (currentSearch === lastSyncedSearchRef.current) return;
-    lastSyncedSearchRef.current = currentSearch;
-    cancelPendingQuerySync();
-    setCategory(resolveCategory(searchParams.get("category")));
-    setQuery(searchParams.get("q") || "");
-  }, [searchParams]);
-
-  useEffect(() => {
-    return () => {
-      if (syncTimerRef.current !== null) {
-        window.clearTimeout(syncTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleCategoryChange = (catId: CategoryId) => {
-    cancelPendingQuerySync();
-    setCategory(catId);
-    commitSearchParams({ category: catId === "all" ? null : catId, q: query || null });
-  };
-
-  const handleQueryChange = (q: string) => {
-    setQuery(q);
-    cancelPendingQuerySync();
-    syncTimerRef.current = window.setTimeout(() => {
-      syncTimerRef.current = null;
-      commitSearchParams({ q: q || null });
-    }, 250);
-  };
-
-  const handleClearQuery = () => {
-    cancelPendingQuerySync();
-    setQuery("");
-    commitSearchParams({ q: null });
-  };
-
-  const handleClearAll = () => {
-    cancelPendingQuerySync();
-    setQuery("");
-    setCategory("all");
-    commitSearchParams({ category: null, q: null });
-  };
+  const {
+    category,
+    query,
+    changeCategory: handleCategoryChange,
+    changeQuery: handleQueryChange,
+    clearQuery: handleClearQuery,
+    clearAll: handleClearAll,
+  } = useSearchFilterSync();
 
   const filteredNotes = filterNotes(allNotes, query, category);
   const activeCategoryMeta = CATEGORIES.find((c) => c.id === category);

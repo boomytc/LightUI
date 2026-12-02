@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "./Link";
 import { loadStudies } from "../lib/catalog";
@@ -8,19 +9,23 @@ import type { Locale } from "../lib/prefs";
 
 export function RelatedDecisions({ slug, locale }: { slug: string; locale: Locale }) {
   const copy = messages(locale);
-  const allStudies = loadStudies();
-  const metas = allStudies.map((s) => s.meta);
-  const neighbors = neighborsOf(slug, metas);
+  const { metas, neighbors } = useMemo(() => {
+    const allMetas = loadStudies().map((s) => s.meta);
+    return { metas: allMetas, neighbors: neighborsOf(slug, allMetas) };
+  }, [slug]);
+
+  const ordered = useMemo(
+    () => [
+      ...neighbors.filter((n) => n.rel === "after").map((item) => ({ item, label: copy.relatedAfter })),
+      ...neighbors.filter((n) => n.rel === "contrast").map((item) => ({ item, label: copy.relatedContrast })),
+      ...neighbors.filter((n) => n.rel === "before").map((item) => ({ item, label: copy.relatedBefore })),
+    ],
+    [neighbors, copy],
+  );
 
   if (neighbors.length === 0) {
     return null;
   }
-
-  const ordered = [
-    ...neighbors.filter((n) => n.rel === "after").map((item) => ({ item, label: copy.relatedAfter })),
-    ...neighbors.filter((n) => n.rel === "contrast").map((item) => ({ item, label: copy.relatedContrast })),
-    ...neighbors.filter((n) => n.rel === "before").map((item) => ({ item, label: copy.relatedBefore })),
-  ];
 
   return (
     <section className="mt-14 border-t border-border pt-10">

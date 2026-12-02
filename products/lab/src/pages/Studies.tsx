@@ -1,17 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import { Search, X } from "lucide-react";
 import { Page } from "../components/Page";
 import { PageHero } from "../components/PageHero";
 import { StudyCard } from "../components/StudyCard";
-import { CATEGORIES, filterStudies, type CategoryId } from "../lib/categories";
+import { CATEGORIES, filterStudies } from "../lib/categories";
 import { loadStudies } from "../lib/catalog";
 import { messages } from "../lib/i18n";
-import { updateSearchParams, useSearchParams } from "../lib/nav";
 import { usePrefs } from "../lib/prefs";
-
-function resolveCategory(raw: string | null): CategoryId {
-  return CATEGORIES.some((c) => c.id === raw) ? (raw as CategoryId) : "all";
-}
+import { useSearchFilterSync } from "../lib/use-search-sync";
 
 export function Studies() {
   const { locale } = usePrefs();
@@ -21,86 +17,16 @@ export function Studies() {
     [],
   );
 
-  const searchParams = useSearchParams();
-  const [activeCategory, setActiveCategory] = useState<CategoryId>(() =>
-    resolveCategory(searchParams.get("category")),
-  );
-  const [searchQuery, setSearchQuery] = useState(() => searchParams.get("q") || "");
-  const [selectedTag, setSelectedTag] = useState<string | undefined>(
-    () => searchParams.get("tag") || undefined,
-  );
-  const syncTimerRef = useRef<number | null>(null);
-  const lastSyncedSearchRef = useRef<string>(searchParams.toString());
-
-  const cancelPendingQuerySync = () => {
-    if (syncTimerRef.current !== null) {
-      window.clearTimeout(syncTimerRef.current);
-      syncTimerRef.current = null;
-    }
-  };
-
-  const commitSearchParams = (updates: Record<string, string | null | undefined>) => {
-    updateSearchParams(updates, { replace: true });
-    lastSyncedSearchRef.current = new URLSearchParams(window.location.search).toString();
-  };
-
-  useEffect(() => {
-    const currentSearch = searchParams.toString();
-    if (currentSearch === lastSyncedSearchRef.current) return;
-    lastSyncedSearchRef.current = currentSearch;
-    cancelPendingQuerySync();
-    setActiveCategory(resolveCategory(searchParams.get("category")));
-    setSelectedTag(searchParams.get("tag") || undefined);
-    setSearchQuery(searchParams.get("q") || "");
-  }, [searchParams]);
-
-  useEffect(() => {
-    return () => {
-      if (syncTimerRef.current !== null) {
-        window.clearTimeout(syncTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleCategoryChange = (catId: CategoryId) => {
-    cancelPendingQuerySync();
-    setActiveCategory(catId);
-    setSelectedTag(undefined);
-    commitSearchParams({
-      category: catId === "all" ? null : catId,
-      tag: null,
-      q: searchQuery || null,
-    });
-  };
-
-  const handleQueryChange = (q: string) => {
-    setSearchQuery(q);
-    cancelPendingQuerySync();
-    syncTimerRef.current = window.setTimeout(() => {
-      syncTimerRef.current = null;
-      commitSearchParams({ q: q || null });
-    }, 250);
-  };
-
-  const handleClearQuery = () => {
-    cancelPendingQuerySync();
-    setSearchQuery("");
-    commitSearchParams({ q: null });
-  };
-
-  const handleSelectTag = (tag: string | undefined) => {
-    cancelPendingQuerySync();
-    setSelectedTag(tag);
-    commitSearchParams({ tag: tag || null, q: searchQuery || null });
-  };
-
-  const handleClearAll = () => {
-    cancelPendingQuerySync();
-    setSearchQuery("");
-    setSelectedTag(undefined);
-    setActiveCategory("all");
-    commitSearchParams({ category: null, tag: null, q: null });
-  };
+  const {
+    category: activeCategory,
+    query: searchQuery,
+    tag: selectedTag,
+    changeCategory: handleCategoryChange,
+    changeQuery: handleQueryChange,
+    clearQuery: handleClearQuery,
+    selectTag: handleSelectTag,
+    clearAll: handleClearAll,
+  } = useSearchFilterSync({ withTag: true });
 
   const filtered = filterStudies(allStudies, searchQuery, activeCategory, selectedTag);
   const activeCategoryMeta = CATEGORIES.find((c) => c.id === activeCategory);

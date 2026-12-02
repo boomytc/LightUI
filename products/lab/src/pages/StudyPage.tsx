@@ -1,15 +1,15 @@
-import { useEffect, useRef, useState, type ComponentType } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { ArrowUpRight, Monitor, Smartphone } from "lucide-react";
 import { BackLink } from "../components/BackLink";
 import { DeviceFrame } from "../components/DeviceFrame";
 import { Page } from "../components/Page";
 import { RelatedDecisions } from "../components/RelatedDecisions";
-import { StudyPagination } from "../components/StudyPagination";
+import { AdjacentNav } from "../components/AdjacentNav";
 import { CodeBlock, Markdown } from "../lib/Markdown";
-import { loadStudy } from "../lib/catalog";
+import { loadStudies, loadStudy, type LoadedStudy } from "../lib/catalog";
 import { messages } from "../lib/i18n";
-import { studyTitle } from "../lib/localize";
-import { usePrefs } from "../lib/prefs";
+import { studyAsks, studyTitle } from "../lib/localize";
+import { usePrefs, type Locale } from "../lib/prefs";
 
 const TABS = ["play", "stage", "code", "idea"] as const;
 type StudyTab = (typeof TABS)[number];
@@ -441,9 +441,48 @@ export function StudyPage({ slug }: { slug: string }) {
 
       <div className="page-width pb-16">
         <RelatedDecisions slug={slug} locale={locale} />
-        <StudyPagination slug={slug} locale={locale} />
+        <StudyAdjacentNav slug={slug} locale={locale} copy={copy} />
       </div>
     </main>
+  );
+}
+
+function StudyAdjacentNav({
+  slug,
+  locale,
+  copy,
+}: {
+  slug: string;
+  locale: Locale;
+  copy: ReturnType<typeof messages>;
+}) {
+  const adjacent = useMemo(() => {
+    const studies = loadStudies().filter((s) => s.meta.status !== "retired");
+    const idx = studies.findIndex((s) => s.meta.slug === slug);
+    if (idx === -1) return null;
+    const toItem = (s: LoadedStudy | undefined) =>
+      s
+        ? {
+            href: `/s/${s.meta.slug}`,
+            title: studyTitle(s.meta, locale),
+            subtitle: s.meta.asks ? studyAsks(s.meta, locale) : undefined,
+          }
+        : null;
+    return {
+      prev: idx > 0 ? toItem(studies[idx - 1]) : null,
+      next: idx < studies.length - 1 ? toItem(studies[idx + 1]) : null,
+    };
+  }, [slug, locale]);
+
+  if (!adjacent) return null;
+  return (
+    <AdjacentNav
+      ariaLabel={locale === "en" ? "Study navigation" : "研究翻页"}
+      prevLabel={copy.prevStudyLabel}
+      nextLabel={copy.nextStudyLabel}
+      prev={adjacent.prev}
+      next={adjacent.next}
+    />
   );
 }
 

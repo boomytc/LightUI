@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { BackLink } from "../components/BackLink";
 import { Link } from "../components/Link";
 import { NoteByline, relatedMetas } from "../components/NoteItem";
-import { NotePagination } from "../components/NotePagination";
+import { AdjacentNav } from "../components/AdjacentNav";
 import { Page } from "../components/Page";
 import { categoryLabel, getStudyCategory } from "../lib/categories";
 import { Markdown } from "../lib/Markdown";
@@ -38,6 +38,9 @@ export function NotePage({ slug }: { slug: string }) {
   const domainNotes = allNotes
     .filter((n) => n.slug !== note.slug && getNoteCategory(n) === noteCat)
     .slice(0, 3);
+  const noteIdx = allNotes.findIndex((n) => n.slug === note.slug);
+  const prevNote = noteIdx > 0 ? allNotes[noteIdx - 1] ?? null : null;
+  const nextNote = noteIdx >= 0 && noteIdx < allNotes.length - 1 ? allNotes[noteIdx + 1] ?? null : null;
   const hasSidebar = related.length > 0 || domainNotes.length > 0;
 
   return (
@@ -69,7 +72,31 @@ export function NotePage({ slug }: { slug: string }) {
             <Markdown source={note.body} locale={locale} />
           </div>
 
-          <NotePagination slug={slug} locale={locale} />
+          <AdjacentNav
+            ariaLabel={locale === "en" ? "Note navigation" : "笔记翻页"}
+            prevLabel={copy.prevNoteLabel}
+            nextLabel={copy.nextNoteLabel}
+            prev={
+              prevNote
+                ? {
+                    href: `/notes/${prevNote.slug}`,
+                    title: prevNote.title,
+                    subtitle: prevNote.summary || undefined,
+                  }
+                : null
+            }
+            next={
+              nextNote
+                ? {
+                    href: `/notes/${nextNote.slug}`,
+                    title: nextNote.title,
+                    subtitle: nextNote.summary || undefined,
+                  }
+                : null
+            }
+            subtitleClamp="line-clamp-2"
+            className="mt-12"
+          />
         </div>
 
         {hasSidebar ? (

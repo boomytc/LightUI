@@ -554,7 +554,7 @@ export function GraphCanvas({
                             .sort((a, b) => {
                               const aOut = outgoingRoots.has(a.slug) ? 0 : 1;
                               const bOut = outgoingRoots.has(b.slug) ? 0 : 1;
-                              return aOut - bOut || a.slug.localeCompare(b.slug);
+                              return aOut - bOut || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0);
                             }),
                         }))
                         .filter((group) => group.items.length > 0)

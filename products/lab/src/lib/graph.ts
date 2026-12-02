@@ -23,11 +23,15 @@ export type ContrastPair = {
   whenEn?: string;
 };
 
-export function isStudyRel(value: unknown): value is StudyRel {
+function compareSlug(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function isStudyRel(value: unknown): value is StudyRel {
   return value === "after" || value === "contrast";
 }
 
-export function normalizeLinks(raw: unknown): StudyLink[] {
+function normalizeLinks(raw: unknown): StudyLink[] {
   if (!Array.isArray(raw)) return [];
   const out: StudyLink[] = [];
   const seen = new Set<string>();
@@ -53,7 +57,13 @@ function known(studies: readonly StudyMeta[]): Map<string, StudyMeta> {
   return new Map(studies.map((study) => [study.slug, study]));
 }
 
-function addNeighbor(into: Neighbor[], seen: Set<string>, neighbor: Neighbor, self: string, slugs: Map<string, StudyMeta>) {
+function addNeighbor(
+  into: Neighbor[],
+  seen: Set<string>,
+  neighbor: Neighbor,
+  self: string,
+  slugs: Map<string, StudyMeta>,
+) {
   if (neighbor.slug === self || !slugs.has(neighbor.slug)) return;
   const key = `${neighbor.rel}|${neighbor.slug}`;
   if (seen.has(key)) return;
@@ -90,7 +100,7 @@ export function neighborsOf(slug: string, studies: readonly StudyMeta[]): Neighb
   }
 
   const rank: Record<NeighborRel, number> = { before: 0, after: 1, contrast: 2 };
-  return out.sort((a, b) => rank[a.rel] - rank[b.rel] || a.slug.localeCompare(b.slug));
+  return out.sort((a, b) => rank[a.rel] - rank[b.rel] || compareSlug(a.slug, b.slug));
 }
 
 export function afterEdges(studies: readonly StudyMeta[]): AfterEdge[] {
@@ -106,7 +116,7 @@ export function afterEdges(studies: readonly StudyMeta[]): AfterEdge[] {
       edges.push({ from: study.slug, to: link.slug, when: link.when, whenEn: link.whenEn });
     }
   }
-  return edges.sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
+  return edges.sort((a, b) => compareSlug(a.from, b.from) || compareSlug(a.to, b.to));
 }
 
 export function contrastPairs(studies: readonly StudyMeta[]): ContrastPair[] {
@@ -116,18 +126,49 @@ export function contrastPairs(studies: readonly StudyMeta[]): ContrastPair[] {
   for (const study of studies) {
     for (const link of normalizeLinks(study.links)) {
       if (link.rel !== "contrast" || !slugs.has(link.slug) || link.slug === study.slug) continue;
-      const [a, b] = [study.slug, link.slug].sort();
+      const [a, b] = compareSlug(study.slug, link.slug) <= 0
+        ? [study.slug, link.slug]
+        : [link.slug, study.slug];
       const key = `${a}|${b}`;
       if (seen.has(key)) continue;
       seen.add(key);
       pairs.push({ a, b, when: link.when, whenEn: link.whenEn });
     }
   }
-  return pairs.sort((a, b) => a.a.localeCompare(b.a) || a.b.localeCompare(b.b));
+  return pairs.sort((a, b) => compareSlug(a.a, b.a) || compareSlug(a.b, b.b));
 }
 
-function afterKahn(studies: readonly StudyMeta[]): { layers: string[][]; leftover: string[] } {
-  const edges = afterEdges(studies);
+type Adjacency = {
+  outMap: Map<string, string[]>;
+  inMap: Map<string, string[]>;
+};
+
+function buildAdjacency(edges: readonly AfterEdge[]): Adjacency {
+  const outMap = new Map<string, string[]>();
+  const inMap = new Map<string, string[]>();
+  for (const edge of edges) {
+    let outs = outMap.get(edge.from);
+    if (!outs) {
+      outs = [];
+      outMap.set(edge.from, outs);
+    }
+    outs.push(edge.to);
+
+    let ins = inMap.get(edge.to);
+    if (!ins) {
+      ins = [];
+      inMap.set(edge.to, ins);
+    }
+    ins.push(edge.from);
+  }
+  return { outMap, inMap };
+}
+
+function afterKahnWithEdges(
+  studies: readonly StudyMeta[],
+  edges: readonly AfterEdge[],
+  outMap: ReadonlyMap<string, readonly string[]>,
+): { layers: string[][]; leftover: string[] } {
   const connected = new Set<string>();
   for (const study of studies) {
     if (study.asks || (study.links && study.links.length > 0)) connected.add(study.slug);
@@ -144,25 +185,33 @@ function afterKahn(studies: readonly StudyMeta[]): { layers: string[][]; leftove
     indeg.set(edge.to, (indeg.get(edge.to) ?? 0) + 1);
   }
 
-  const ready = [...connected].filter((slug) => (indeg.get(slug) ?? 0) === 0).sort();
+  let ready = [...connected].filter((slug) => (indeg.get(slug) ?? 0) === 0).sort(compareSlug);
   const seen = new Set<string>();
   const layers: string[][] = [];
-  while (ready.length) {
-    const level = ready.splice(0, ready.length);
-    layers.push(level);
-    for (const slug of level) {
+  while (ready.length > 0) {
+    layers.push(ready);
+    const nextReady: string[] = [];
+    for (const slug of ready) {
       seen.add(slug);
-      for (const edge of edges) {
-        if (edge.from !== slug) continue;
-        const next = (indeg.get(edge.to) ?? 0) - 1;
-        indeg.set(edge.to, next);
-        if (next === 0) ready.push(edge.to);
+      const targets = outMap.get(slug);
+      if (!targets) continue;
+      for (const to of targets) {
+        if (!connected.has(to)) continue;
+        const next = (indeg.get(to) ?? 0) - 1;
+        indeg.set(to, next);
+        if (next === 0) nextReady.push(to);
       }
     }
-    ready.sort();
+    ready = nextReady.sort(compareSlug);
   }
-  const leftover = [...connected].filter((slug) => !seen.has(slug)).sort();
+  const leftover = [...connected].filter((slug) => !seen.has(slug)).sort(compareSlug);
   return { layers, leftover };
+}
+
+function afterKahn(studies: readonly StudyMeta[]): { layers: string[][]; leftover: string[] } {
+  const edges = afterEdges(studies);
+  const { outMap } = buildAdjacency(edges);
+  return afterKahnWithEdges(studies, edges, outMap);
 }
 
 /** Nodes Kahn could not place — an `after` cycle. Empty on a DAG. */
@@ -187,8 +236,6 @@ export type Lineage = {
   descendants: Set<string>;
   ancestorLayers: string[][];
   descendantLayers: string[][];
-  directBefore: string[];
-  directAfter: string[];
   contrasts: string[];
   allActiveNodes: Set<string>;
   allActiveEdges: Set<string>;
@@ -204,12 +251,40 @@ function groupByLayer(slugs: Iterable<string>, levelOf: Map<string, number>): st
   }
   return [...buckets.entries()]
     .sort((a, b) => a[0] - b[0])
-    .map(([, list]) => list.sort((a, b) => a.localeCompare(b)));
+    .map(([, list]) => list.sort(compareSlug));
+}
+
+function collectReachable(
+  seeds: readonly string[],
+  exclude: string,
+  adjacency: ReadonlyMap<string, readonly string[]>,
+): Set<string> {
+  const visited = new Set<string>();
+  const queue: string[] = [];
+  for (const seed of seeds) {
+    if (seed !== exclude && !visited.has(seed)) {
+      visited.add(seed);
+      queue.push(seed);
+    }
+  }
+  for (let head = 0; head < queue.length; head += 1) {
+    const curr = queue[head]!;
+    const nexts = adjacency.get(curr);
+    if (!nexts) continue;
+    for (const next of nexts) {
+      if (next !== exclude && !visited.has(next)) {
+        visited.add(next);
+        queue.push(next);
+      }
+    }
+  }
+  return visited;
 }
 
 export function lineageOf(slug: string, studies: readonly StudyMeta[]): Lineage {
   const edges = afterEdges(studies);
-  const { layers, leftover } = afterKahn(studies);
+  const { outMap, inMap } = buildAdjacency(edges);
+  const { layers, leftover } = afterKahnWithEdges(studies, edges, outMap);
   const levelOf = new Map<string, number>();
   layers.forEach((layer, idx) => {
     for (const item of layer) levelOf.set(item, idx);
@@ -220,64 +295,33 @@ export function lineageOf(slug: string, studies: readonly StudyMeta[]): Lineage 
     .filter((p) => p.a === slug || p.b === slug)
     .map((p) => (p.a === slug ? p.b : p.a));
 
-  const directBefore: string[] = [];
-  const directAfter: string[] = [];
+  const rawAncestors = collectReachable(inMap.get(slug) ?? [], slug, inMap);
+  const rawDescendants = collectReachable(outMap.get(slug) ?? [], slug, outMap);
 
-  for (const e of edges) {
-    if (e.to === slug) directBefore.push(e.from);
-    if (e.from === slug) directAfter.push(e.to);
-  }
-
-  // BFS ancestors
-  const rawAncestors = new Set<string>();
-  const ancestorQueue = [...directBefore];
-  while (ancestorQueue.length > 0) {
-    const curr = ancestorQueue.shift()!;
-    if (!rawAncestors.has(curr)) {
-      rawAncestors.add(curr);
-      for (const e of edges) {
-        if (e.to === curr && !rawAncestors.has(e.from)) {
-          ancestorQueue.push(e.from);
-        }
-      }
-    }
-  }
-
-  // BFS descendants
-  const rawDescendants = new Set<string>();
-  const descendantQueue = [...directAfter];
-  while (descendantQueue.length > 0) {
-    const curr = descendantQueue.shift()!;
-    if (!rawDescendants.has(curr)) {
-      rawDescendants.add(curr);
-      for (const e of edges) {
-        if (e.from === curr && !rawDescendants.has(e.to)) {
-          descendantQueue.push(e.to);
-        }
-      }
-    }
-  }
-
-  // Topologically ordered from root to leaf
+  // 按拓扑层正序组织祖先与后代
   const ancestorLayers = groupByLayer(rawAncestors, levelOf);
   const descendantLayers = groupByLayer(rawDescendants, levelOf);
   const ancestors = new Set<string>(ancestorLayers.flat());
   const descendants = new Set<string>(descendantLayers.flat());
 
-  const causalNodes = new Set<string>([slug, ...ancestors, ...descendants]);
+  const upCone = new Set<string>([slug, ...ancestors]);
+  const downCone = new Set<string>([slug, ...descendants]);
   const allActiveNodes = new Set<string>([
-    ...causalNodes,
+    slug,
+    ...ancestors,
+    ...descendants,
     ...contrasts,
   ]);
 
+  // 仅高亮位于经过 slug 的有向因果路径上的边（祖先锥内或后代锥内），排除绕过 slug 的旁路边
   const allActiveEdges = new Set<string>();
   for (const e of edges) {
-    if (causalNodes.has(e.from) && causalNodes.has(e.to)) {
+    if ((upCone.has(e.from) && upCone.has(e.to)) || (downCone.has(e.from) && downCone.has(e.to))) {
       allActiveEdges.add(`after:${e.from}>${e.to}`);
     }
   }
   for (const c of contrasts) {
-    const [a, b] = [slug, c].sort();
+    const [a, b] = compareSlug(slug, c) <= 0 ? [slug, c] : [c, slug];
     allActiveEdges.add(`contrast:${a}<>${b}`);
   }
 
@@ -287,8 +331,6 @@ export function lineageOf(slug: string, studies: readonly StudyMeta[]): Lineage 
     descendants,
     ancestorLayers,
     descendantLayers,
-    directBefore,
-    directAfter,
     contrasts,
     allActiveNodes,
     allActiveEdges,

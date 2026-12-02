@@ -30,16 +30,36 @@ export function readTheme(): Theme {
   return "light";
 }
 
-export function readLocale(): Locale {
+function storedLocale(): Locale | null {
   try {
-    if (localStorage.getItem(LOCALE_KEY) === "en") return "en";
+    const stored = localStorage.getItem(LOCALE_KEY);
+    if (stored === "en" || stored === "zh") return stored;
   } catch {
     /* ignore */
   }
-  if (typeof document !== "undefined" && document.documentElement.lang.startsWith("en")) {
+  return null;
+}
+
+export function readLocale(): Locale {
+  const stored = storedLocale();
+  if (stored) return stored;
+  if (
+    typeof document !== "undefined" &&
+    document.documentElement.lang.trim().toLowerCase().startsWith("en")
+  ) {
     return "en";
   }
   return "zh";
+}
+
+/** 跨标签同步 storage 变更时计算目标主题：storage 清空后直接回退系统配色，不读取旧 DOM 状态。 */
+export function resolveStorageTheme(prefersDark: boolean): Theme {
+  return storedTheme() ?? (prefersDark ? "dark" : "light");
+}
+
+/** 跨标签同步 storage 变更时计算目标语言：storage 清空后直接回退默认 zh，不读取旧 DOM 状态。 */
+export function resolveStorageLocale(): Locale {
+  return storedLocale() ?? "zh";
 }
 
 function applyThemeDom(theme: Theme) {
@@ -98,13 +118,14 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
     const onStorage = (e: StorageEvent) => {
       if (e.key === THEME_KEY || e.key === null) {
-        const nextTheme = readTheme();
+        // 跨标签清空 storage 时按存储值或系统配色复位，不读取当前 DOM 残留的旧状态。
+        const nextTheme = resolveStorageTheme(Boolean(mq?.matches));
         applyThemeDom(nextTheme);
         setTheme(nextTheme);
         emitPrefs();
       }
       if (e.key === LOCALE_KEY || e.key === null) {
-        const nextLocale = readLocale();
+        const nextLocale = resolveStorageLocale();
         applyLocaleDom(nextLocale);
         setLocale(nextLocale);
         emitPrefs();
