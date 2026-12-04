@@ -227,23 +227,21 @@ describe("GenUI 协议与流式解析属性测试 (967fc75 / fff1eae / 2563829 /
       validateComponentProps(schema, { title: "ok", config: { mode: { k: "c" } } }).length > 0,
     );
 
-    // classifyNativeRoute 永不降级为 text 且错误码准确
+    // classifyNativeRoute 动态按 registry 校验，永不降级为 text 且错误码准确
+    const registryByName = new Map<string, RouteComponentSchema>(
+      registry.map((entry) => [entry.name, entry as RouteComponentSchema]),
+    );
     assertProperty(
       arb.tuple(arb.string({ maxLength: 16 }), arb.jsonValue(1)),
       ([compName, props]) => {
         const res = classifyNativeRoute(registry as readonly RouteComponentSchema[], compName, props);
-        if (compName !== "Text") {
+        const matched = registryByName.get(compName);
+        if (!matched) {
           assert.equal(res.status, "error");
           assert.equal(res.errorCode, ROUTE_ERROR_UNKNOWN_COMPONENT);
           assert.equal(res.fallbackRoute, false);
           assert.equal(res.degradeToText, false);
-        } else if (
-          props &&
-          typeof props === "object" &&
-          !Array.isArray(props) &&
-          Object.keys(props).length === 1 &&
-          typeof (props as Record<string, unknown>).content === "string"
-        ) {
+        } else if (validateComponentProps(matched.props, props).length === 0) {
           assert.equal(res.status, "commit");
         } else {
           assert.equal(res.status, "error");

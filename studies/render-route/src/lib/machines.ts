@@ -1,5 +1,10 @@
 import { classifyNativeRoute, readClosedJsonObject, validateComponentProps } from "@lightui/genui";
-import type { RouteErrorCode, RouteSchemaError } from "@lightui/genui";
+import type {
+  ComponentPropsSchema,
+  PropFieldSchema,
+  RouteErrorCode,
+  RouteSchemaError,
+} from "@lightui/genui";
 
 export type { RouteErrorCode };
 
@@ -17,17 +22,9 @@ export type Degradation =
 
 export type Paint = Surface | "none" | "error" | "malformed";
 
-export type PropField = {
-  type: string;
-  description?: string;
-};
+export type PropField = PropFieldSchema;
 
-export type PropsSchema = {
-  type: "object";
-  additionalProperties: boolean;
-  properties: Record<string, PropField>;
-  required: readonly string[];
-};
+export type PropsSchema = ComponentPropsSchema;
 
 export type ComponentSchema = {
   name: string;

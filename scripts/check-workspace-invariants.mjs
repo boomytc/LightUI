@@ -365,6 +365,20 @@ export function collectWorkspaceInvariantErrors(repoRoot) {
       if (!hasNamedExport(`${studyRel}/src/StageView.tsx`, src, "StageView")) {
         errors.push(`${studyRel}/src/StageView.tsx: must export StageView`);
       }
+      if (!/(?:stage-query|URLSearchParams|location\.search)/.test(src)) {
+        errors.push(`${studyRel}/src/StageView.tsx: must read stage query params (e.g. stage-query / URLSearchParams) instead of hardcoding a single static state`);
+      }
+    }
+
+    // 每个课题必须在 src/lib/ 下保留至少一个不依赖 React 的纯逻辑 .ts 模块
+    const libTsFiles = walkFiles(path.join(studyAbs, "src", "lib"), new Set([".ts"])).filter(
+      (absFile) => path.basename(absFile) !== "stage-query.ts",
+    );
+    const hasPureLibModule = libTsFiles.some(
+      (absFile) => !/from\s+["']react(?:-dom)?(?:\/|["'])/.test(fs.readFileSync(absFile, "utf8")),
+    );
+    if (!hasPureLibModule) {
+      errors.push(`${studyRel}/src/lib/: must provide at least one pure (non-React) .ts logic module`);
     }
 
     // data-stage="fixture" 校验

@@ -59,7 +59,8 @@ function createValidMinimalRepo(): string {
   );
   writeFixtureFile(tmp, "studies/demo-study/index.html", `<!doctype html><html><body><div id="root"></div></body></html>\n`);
   writeFixtureFile(tmp, "studies/demo-study/src/StudyView.tsx", `export function StudyView() { return <div />; }\n`);
-  writeFixtureFile(tmp, "studies/demo-study/src/StageView.tsx", `export function StageView() { return <div data-stage="fixture" />; }\n`);
+  writeFixtureFile(tmp, "studies/demo-study/src/StageView.tsx", `export function StageView() { const q = new URLSearchParams(window.location.search); return <div data-stage="fixture" data-q={q.get("state") ?? ""} />; }\n`);
+  writeFixtureFile(tmp, "studies/demo-study/src/lib/machines.ts", `export function step(x: number) { return x + 1; }\n`);
   writeFixtureFile(
     tmp,
     "studies/demo-study/src/main.tsx",
@@ -158,7 +159,8 @@ describe("工作区结构、课题契约、端口与公开面机械不变量守�
         "studies/render-route/src/StudyView.tsx",
         `export function StudyView() { return <iframe sandbox="allow-scripts allow-same-origin" />; }\n`,
       );
-      writeFixtureFile(tmp, "studies/render-route/src/StageView.tsx", `export function StageView() { return <div data-stage="fixture" />; }\n`);
+      writeFixtureFile(tmp, "studies/render-route/src/StageView.tsx", `export function StageView() { const s = window.location.search; return <div data-stage="fixture" data-s={s} />; }\n`);
+      writeFixtureFile(tmp, "studies/render-route/src/lib/machines.ts", `export const route = () => "ok";\n`);
       writeFixtureFile(
         tmp,
         "studies/render-route/src/main.tsx",
@@ -185,6 +187,8 @@ describe("工作区结构、课题契约、端口与公开面机械不变量守�
         "mountStudy",
         "must export StudyView",
         "must export StageView",
+        "must read stage query params",
+        "at least one pure (non-React) .ts logic module",
         'data-stage="fixture"',
         "duplicate port 5174",
         "updated (2026-08-14) must not precede created",

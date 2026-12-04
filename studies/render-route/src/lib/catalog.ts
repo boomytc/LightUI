@@ -11,12 +11,7 @@ export function catalogFromRegistry(): Catalog {
       props: {
         type: "object",
         additionalProperties: entry.props.additionalProperties,
-        properties: Object.fromEntries(
-          Object.entries(entry.props.properties).map(([key, field]) => [
-            key,
-            { type: field.type, description: field.description },
-          ]),
-        ),
+        properties: { ...entry.props.properties },
         required: [...entry.props.required],
       },
     })),

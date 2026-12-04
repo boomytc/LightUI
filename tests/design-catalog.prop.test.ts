@@ -59,7 +59,7 @@ function parseTokenBlock(block: string): Record<string, string> {
 describe("设计令牌对比度、真实目录与样式守卫不变量 (a2d77ee / 66ace76 / 78a23c4 / 4b42b28)", () => {
   it("不变量：design/tokens.css 亮/暗双模式全部前景-背景组合满足 WCAG AA >= 4.5:1", () => {
     const css = fs.readFileSync(path.join(repoRoot, "design/tokens.css"), "utf8");
-    const lightBlock = /@theme\s*\{([\s\S]*?)\}/.exec(css)?.[1];
+    const lightBlock = /@theme(?:\s+static)?\s*\{([\s\S]*?)\}/.exec(css)?.[1];
     const darkBlock = /\.dark\s*\{([\s\S]*?)\}/.exec(css)?.[1];
     assert.ok(lightBlock && darkBlock, "design/tokens.css 必须同时定义 @theme 与 .dark");
 
