@@ -21,8 +21,7 @@
   <a href="docs/catalog.md">📖 完整研究索引 (Catalog)</a> •
   <a href="#featured-studies">🧩 精选专题</a> •
   <a href="#interaction-graph">🕸️ 交互图谱</a> •
-  <a href="#study-contract">🏛️ 架构契约</a> •
-  <a href="docs/conventions.md">📐 设计约定</a>
+  <a href="#study-contract">🏛️ 架构契约</a>
 </p>
 
 ---
@@ -160,7 +159,6 @@ studies/<slug>/
 ├── idea.md               # 💡 核心决策思考：解决了什么痛点、核心规则、反例反思
 ├── study.json            # 🏷️ 元数据：category、日期、asks（核心问题）、links（图谱连边）
 ├── README.md             # 📖 该 Study 的独立说明
-├── AGENTS.md             # 🤖 针对 AI 协作的工作流约定
 ├── package.json          # 📦 独立的 npm workspace package (@lightui/<slug>)
 └── src/
     ├── StudyView.tsx     # 🎛️ 交互式教学操场（Playground）：包含参数调节器、对比视图与说明
@@ -178,11 +176,7 @@ studies/<slug>/
 LightUI/
 ├── design/                   # 🎨 设计代币源：色板、字体、圆角（tokens.css, base.css）
 ├── docs/                     # 📚 索引与项目文档
-│   ├── catalog.md            #   由 study.json 自动汇总生成的完整索引
-│   ├── conventions.md        #   如何新增 Study 与设计规范
-│   ├── protocol-v0.md        #   GenUI v0 协议说明（呈现路由与沙盒桥）
-│   ├── study-contract.md     #   Study 契约接口定义
-│   └── writing.md            #   设计笔记写作约定
+│   └── catalog.md            #   由 study.json 自动汇总生成的完整索引
 ├── products/                 # 📦 产品目录
 │   ├── lab/                  #   🔬 Lab 综合站点（首页 / 作品列表 / 知识图谱 / 思考笔记）
 │   └── genui/                #   🧩 生成式 UI 组件、注册表与 v0 契约
@@ -195,7 +189,6 @@ LightUI/
 │   └── ...
 ├── tests/                    # ✅ 属性测试与不变量回归套件
 ├── writing/                  # ✍️ 公开设计与交互工程笔记（中英双语）
-├── skills/                   # 🤖 仓库 Agent 规范与工作流技能
 ├── scripts/                  # 🛠️ 自动化同步、校验、基准与清理脚本
 │   ├── sync-catalog.mjs      #   自动扫描 study.json 并生成 catalog.md 与 README 标记块
 │   ├── check-workspace-invariants.mjs #   工作区结构、课题契约、端口与笔记不变量守卫
@@ -243,7 +236,7 @@ make dev-study STUDY=intent-cascade
 make dev-study STUDY=path-morph
 ```
 
-*(各 Study 端口分配规则见 [docs/conventions.md](docs/conventions.md))*
+*(各 Study 独立端口声明于各自的 `vite.config.ts`，并由 `make typecheck` 校验唯一性)*
 
 ---
 
@@ -274,7 +267,7 @@ make dev-study STUDY=path-morph
 添加一个 Study 的核心是 **明确要回答的交互问题**：
 
 1. **确定问题**：如果当前问题已有相似 Study 仅需换表现形式，优先在现有 Study 扩充种类；如果是新问题，在 `studies/<slug>/` 创建新目录。
-2. **遵循契约**：补齐 `idea.md`、`study.json`（含 `category`）、`src/StudyView.tsx`、`src/StageView.tsx`、`src/main.tsx`、`README.md` 与 `AGENTS.md`。
+2. **遵循契约**：补齐 `idea.md`、`study.json`（含 `category`）、`src/StudyView.tsx`、`src/StageView.tsx`、`src/main.tsx` 与 `README.md`。
 3. **连接图谱**：在 `study.json` 中配置 `asks` 与 `links`（`after` / `contrast`）。
 4. **同步与验证**：
    ```bash
@@ -285,4 +278,4 @@ make dev-study STUDY=path-morph
    make dev            # 在 Lab 中验证卡片与交互
    ```
 
-详见 [docs/conventions.md](docs/conventions.md) 与 [docs/study-contract.md](docs/study-contract.md)。
+完整索引见 [docs/catalog.md](docs/catalog.md)，契约守卫由 `make typecheck` 与 `make test` 自动校验。
