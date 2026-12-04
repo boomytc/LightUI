@@ -18,7 +18,7 @@ const showTiming = process.argv.includes("--timing");
 
 const cacheDir = path.join(repoRoot, ".cache", "typecheck");
 const stateFile = path.join(cacheDir, "state.json");
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 3;
 
 const SKIP_DIRS = new Set(["node_modules", "dist", ".cache", "references", ".git"]);
 const SOURCE_EXTS = new Set([".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".css", ".json"]);
@@ -188,10 +188,16 @@ const studyDirNames = fs
 const studyJsonFiles = collectFiles(["studies"], new Set([".json"])).filter((p) =>
   /^studies\/[^/]+\/study\.json$/.test(p),
 );
+const docsMdFiles = collectFiles(["docs"], new Set([".md"]));
+const hasSkillsDir =
+  fs.existsSync(path.join(repoRoot, "skills")) &&
+  fs.readdirSync(path.join(repoRoot, "skills")).length > 0;
 const catalogFingerprint = hashTokens([
   ...globalToolTokens,
   ...studyDirNames.map((name) => `study-dir:${name}`),
   ...studyJsonFiles.map(statToken),
+  ...docsMdFiles.map((name) => `doc-file:${name}`),
+  `has-skills:${hasSkillsDir}`,
   statToken("docs/catalog.md"),
   statToken("README.md"),
   statToken("scripts/sync-catalog.mjs"),
@@ -202,6 +208,40 @@ if (noCache || prevCache?.catalogFingerprint !== catalogFingerprint) {
   catalogRan = true;
 }
 const catalogMs = performance.now() - tCatalogStart;
+
+// 1.5. 工作区结构、课题契约、端口、capture-stage、笔记与公开面不变量守卫
+const tInvStart = performance.now();
+const invariantWatchFiles = [
+  ...collectFiles(["studies"], new Set([".json", ".ts", ".tsx", ".md", ".html"])),
+  ...collectFiles(["products/lab/src"], new Set([".ts", ".tsx", ".css"])),
+  ...collectFiles(["writing/notes"], new Set([".md"])),
+  ...collectFiles(["docs"], new Set([".md"])),
+  "scripts/check-workspace-invariants.mjs",
+  "scripts/capture-stage.py",
+  "products/lab/vite.config.ts",
+  "README.md",
+  "AGENTS.md",
+  "products/genui/README.md",
+  "products/genui/AGENTS.md",
+  "products/lab/README.md",
+  "products/lab/AGENTS.md",
+];
+const rootEntries = fs
+  .readdirSync(repoRoot, { withFileTypes: true })
+  .map((e) => `root:${e.isDirectory() ? "d" : "f"}:${e.name}`)
+  .sort();
+const invariantsFingerprint = hashTokens([
+  ...globalToolTokens,
+  ...rootEntries,
+  ...studyDirNames.map((name) => `study-dir:${name}`),
+  ...invariantWatchFiles.map(statToken),
+]);
+let invariantsRan = false;
+if (noCache || prevCache?.invariantsFingerprint !== invariantsFingerprint) {
+  runNodeScript("scripts/check-workspace-invariants.mjs");
+  invariantsRan = true;
+}
+const invariantsMs = performance.now() - tInvStart;
 
 // 2. 工作区依赖边界 + GenUI 契约校验（单遍扫描，输入指纹命中时跳过）
 const tGenuiStart = performance.now();
@@ -314,6 +354,7 @@ saveCache({
   version: CACHE_VERSION,
   tsVersion: ts.version,
   catalogFingerprint,
+  invariantsFingerprint,
   genuiChecksFingerprint,
   projects: nextProjectsState,
 });
@@ -328,6 +369,7 @@ console.log(summary);
 if (showTiming) {
   console.log(
     `  catalog=${catalogMs.toFixed(0)}ms(${catalogRan ? "ran" : "cached"}) ` +
+      `invariants=${invariantsMs.toFixed(0)}ms(${invariantsRan ? "ran" : "cached"}) ` +
       `genui-checks=${genuiChecksMs.toFixed(0)}ms(${genuiChecksRan ? "ran" : "cached"}) ` +
       `tsc=${tscMs.toFixed(0)}ms`,
   );

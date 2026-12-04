@@ -16,7 +16,6 @@ export function createStudyConfig(metaUrl, port) {
     cacheDir: path.join(root, ".cache/vite"),
     resolve: {
       alias: {
-        "@": path.join(root, "src"),
         "@lightui/study-kit": studyKitEntry,
       },
       dedupe: ["react", "react-dom"],

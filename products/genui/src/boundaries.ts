@@ -28,6 +28,13 @@ const STUDY_TO_STUDY_IMPORT =
   "studies stay independent and must not import another study";
 const STUDY_TO_LAB_IMPORT =
   "studies must not import products/lab";
+const STUDY_ALIAS_IMPORT =
+  "studies must use relative imports, not @/ aliases";
+const PURE_MACHINE_REACT_IMPORT =
+  "pure study machine modules must not import react or react-dom";
+const PURE_STUDY_LOGIC_RE =
+  /^studies\/[^/]+\/src\/lib\/(?:machines|geometry|morph-machine)\.ts$|^studies\/[^/]+\/src\/lib\/(?:bm25|core)\/.*\.ts$/;
+const REACT_PKG_RE = /^react(?:-dom)?(?:\/|$)/;
 const STUDY_ENTRY_CSS_RULES =
   "studies/*/src/styles.css must contain only @import statements and comments; move study rules into a CSS file imported by StudyView or StageView";
 const STUDY_ENTRY_CSS_RE = /^studies\/[^/]+\/src\/styles\.css$/;
@@ -238,6 +245,10 @@ function violationReason(filePath: string, specifier: string): string | null {
     return DEEP_STUDY_KIT_IMPORT;
   }
   if (zone === "study") {
+    if (specifier.startsWith("@/")) return STUDY_ALIAS_IMPORT;
+    if (PURE_STUDY_LOGIC_RE.test(normalize(filePath)) && REACT_PKG_RE.test(splitSuffix(specifier).path)) {
+      return PURE_MACHINE_REACT_IMPORT;
+    }
     if (targetsLab(filePath, specifier)) return STUDY_TO_LAB_IMPORT;
     const ownSlug = studySlugOf(filePath);
     if (ownSlug && targetsOtherStudy(filePath, specifier, ownSlug)) {

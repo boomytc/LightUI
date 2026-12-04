@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -308,38 +309,62 @@ const featured = [
   featuredSections.join("\n\n"),
 ].join("\n");
 
-const tree = `\`\`\`
-LightUI/
-├── design/                   # 🎨 设计代币源：色板、字体、圆角（tokens.css, base.css）
-├── docs/                     # 📚 架构与设计契约
-│   ├── catalog.md            #   由 study.json 自动汇总生成的完整索引
-│   ├── conventions.md        #   如何新增 Study 与设计规范
-│   ├── protocol-v0.md        #   GenUI v0 协议说明（呈现路由与沙盒桥）
-│   ├── study-contract.md     #   Study 契约接口定义
-│   └── writing.md            #   设计笔记写作约定
-├── products/                 # 📦 产品目录
-│   ├── lab/                  #   🔬 Lab 综合站点（首页 / 作品列表 / 知识图谱 / 思考笔记）
-│   └── genui/                #   🧩 生成式 UI 组件、注册表与 v0 契约
-├── shared/                   # 🧰 跨课题与 Lab 共享原语
-│   └── study-kit/            #   课题独立运行壳层、语种、动效降级与类名工具
-├── studies/                  # 🧪 ${total} 个独立的交互研究课题目录
-│   ├── intent-cascade/
-│   ├── path-morph/
-│   ├── confirm-taxonomy/
-│   └── ...
-├── tests/                    # ✅ 属性测试与不变量回归套件
-├── writing/                  # ✍️ 公开设计与交互工程笔记（中英双语）
-├── skills/                   # 🤖 仓库 Agent 规范与工作流技能
-├── scripts/                  # 🛠️ 自动化同步、类型检查、基准与清理脚本
-│   ├── sync-catalog.mjs      #   自动扫描 study.json 并生成 catalog.md 与 README 标记块
-│   ├── typecheck.mjs         #   全工作区并行增量类型检查与守卫入口
-│   ├── study-vite.mjs        #   独立课题共享 Vite 配置工厂
-│   ├── bench.mjs             #   工具链与运行时热路径性能基准
-│   ├── capture-stage.py      #   自动化 Playwright 舞台静帧导出
-│   └── clean.mjs             #   跨平台清理构建缓存与系统残留文件
-├── package.json              # 根目录 npm workspace 编排配置
-└── Makefile                  # 统一工作流命令入口
-\`\`\``;
+const DOC_DESCRIPTIONS = {
+  "catalog.md": "由 study.json 自动汇总生成的完整索引",
+  "conventions.md": "如何新增 Study 与设计规范",
+  "protocol-v0.md": "GenUI v0 协议说明（呈现路由与沙盒桥）",
+  "study-contract.md": "Study 契约接口定义",
+  "writing.md": "设计笔记写作约定",
+};
+
+const existingDocs = (await readdir(path.join(root, "docs"), { withFileTypes: true }).catch(() => []))
+  .filter((d) => d.isFile() && d.name.endsWith(".md"))
+  .map((d) => d.name)
+  .sort(compareText);
+const docsTreeLines = existingDocs.map((name, idx) => {
+  const branch = idx === existingDocs.length - 1 ? "└──" : "├──";
+  const desc = DOC_DESCRIPTIONS[name] ?? "项目文档";
+  return `│   ${branch} ${name.padEnd(20)}  #   ${desc}`;
+});
+
+const hasSkills =
+  existsSync(path.join(root, "skills")) &&
+  (await readdir(path.join(root, "skills"), { withFileTypes: true }).catch(() => [])).some(
+    (d) => d.isDirectory() || d.isFile(),
+  );
+
+const treeLines = [
+  "```",
+  "LightUI/",
+  "├── design/                   # 🎨 设计代币源：色板、字体、圆角（tokens.css, base.css）",
+  "├── docs/                     # 📚 索引与项目文档",
+  ...docsTreeLines,
+  "├── products/                 # 📦 产品目录",
+  "│   ├── lab/                  #   🔬 Lab 综合站点（首页 / 作品列表 / 知识图谱 / 思考笔记）",
+  "│   └── genui/                #   🧩 生成式 UI 组件、注册表与 v0 契约",
+  "├── shared/                   # 🧰 跨课题与 Lab 共享原语",
+  "│   └── study-kit/            #   课题独立运行壳层、语种、动效降级与类名工具",
+  `├── studies/                  # 🧪 ${total} 个独立的交互研究课题目录`,
+  "│   ├── intent-cascade/",
+  "│   ├── path-morph/",
+  "│   ├── confirm-taxonomy/",
+  "│   └── ...",
+  "├── tests/                    # ✅ 属性测试与不变量回归套件",
+  "├── writing/                  # ✍️ 公开设计与交互工程笔记（中英双语）",
+  ...(hasSkills ? ["├── skills/                   # 🤖 仓库 Agent 规范与工作流技能"] : []),
+  "├── scripts/                  # 🛠️ 自动化同步、校验、基准与清理脚本",
+  "│   ├── sync-catalog.mjs      #   自动扫描 study.json 并生成 catalog.md 与 README 标记块",
+  "│   ├── check-workspace-invariants.mjs #   工作区结构、课题契约、端口与笔记不变量守卫",
+  "│   ├── typecheck.mjs         #   全工作区并行增量类型检查与守卫入口",
+  "│   ├── study-vite.mjs        #   独立课题共享 Vite 配置工厂",
+  "│   ├── bench.mjs             #   工具链与运行时热路径性能基准",
+  "│   ├── capture-stage.py      #   自动化 Playwright 舞台静帧导出",
+  "│   └── clean.mjs             #   跨平台清理构建缓存与系统残留文件",
+  "├── package.json              # 根目录 npm workspace 编排配置",
+  "└── Makefile                  # 统一工作流命令入口",
+  "```",
+];
+const tree = treeLines.join("\n");
 
 const readmeRaw = normalizeEol(await readFile(readmeFile, "utf8"));
 let readme = readmeRaw;

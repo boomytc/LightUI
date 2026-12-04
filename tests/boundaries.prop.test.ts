@@ -34,9 +34,33 @@ describe("依赖边界与跨课题 CSS 隔离属性测试 (9488c14 / e39b193 / 4
 
       const goodFiles: SourceFile[] = [
         { path: `studies/${slugA}/src/ok.ts`, source: `import { cn } from "@lightui/study-kit"; import { Text } from "@lightui/genui";` },
-        { path: "products/lab/src/ok.ts", source: `import { useLocale } from "@lightui/study-kit"; import { registry } from "@lightui/genui";` },
+        { path: "products/lab/src/ok.ts", source: `import { useLocale } from "@lightui/study-kit"; import { registry } from "@lightui/genui"; import { x } from "@/lib/nav";` },
       ];
       assert.deepEqual(checkBoundaries(goodFiles), []);
+    });
+  });
+
+  it("不变量：study 禁用 @/ 别名且纯逻辑模块禁止导入 react/react-dom，hook 模块不受误伤", () => {
+    assertProperty(arb.ident(2, 10), (slug) => {
+      const bad: SourceFile[] = [
+        { path: `studies/${slug}/src/StudyView.tsx`, source: `import { x } from "@/lib/machines";` },
+        { path: `studies/${slug}/src/lib/machines.ts`, source: `import { useState } from "react";` },
+        { path: `studies/${slug}/src/lib/geometry.ts`, source: `import { createPortal } from "react-dom";` },
+        { path: `studies/${slug}/src/lib/morph-machine.ts`, source: `import React from "react";` },
+        { path: `studies/${slug}/src/lib/bm25/score.ts`, source: `import { useMemo } from "react";` },
+        { path: `studies/${slug}/src/lib/core/plan.ts`, source: `import { flushSync } from "react-dom";` },
+      ];
+      const violations = checkBoundaries(bad);
+      assert.equal(violations.length, bad.length);
+      assert.ok(violations[0]!.reason.includes("@/"));
+      assert.ok(violations.slice(1).every((v) => v.reason.includes("react")));
+
+      const good: SourceFile[] = [
+        { path: `studies/${slug}/src/StudyView.tsx`, source: `import { x } from "./lib/machines";` },
+        { path: `studies/${slug}/src/lib/use-state.ts`, source: `import { useState } from "react";` },
+        { path: `studies/${slug}/src/lib/machines.ts`, source: `export const step = (x: number) => x + 1;` },
+      ];
+      assert.deepEqual(checkBoundaries(good), []);
     });
   });
 

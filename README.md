@@ -177,7 +177,7 @@ studies/<slug>/
 ```
 LightUI/
 ├── design/                   # 🎨 设计代币源：色板、字体、圆角（tokens.css, base.css）
-├── docs/                     # 📚 架构与设计契约
+├── docs/                     # 📚 索引与项目文档
 │   ├── catalog.md            #   由 study.json 自动汇总生成的完整索引
 │   ├── conventions.md        #   如何新增 Study 与设计规范
 │   ├── protocol-v0.md        #   GenUI v0 协议说明（呈现路由与沙盒桥）
@@ -196,8 +196,9 @@ LightUI/
 ├── tests/                    # ✅ 属性测试与不变量回归套件
 ├── writing/                  # ✍️ 公开设计与交互工程笔记（中英双语）
 ├── skills/                   # 🤖 仓库 Agent 规范与工作流技能
-├── scripts/                  # 🛠️ 自动化同步、类型检查、基准与清理脚本
+├── scripts/                  # 🛠️ 自动化同步、校验、基准与清理脚本
 │   ├── sync-catalog.mjs      #   自动扫描 study.json 并生成 catalog.md 与 README 标记块
+│   ├── check-workspace-invariants.mjs #   工作区结构、课题契约、端口与笔记不变量守卫
 │   ├── typecheck.mjs         #   全工作区并行增量类型检查与守卫入口
 │   ├── study-vite.mjs        #   独立课题共享 Vite 配置工厂
 │   ├── bench.mjs             #   工具链与运行时热路径性能基准
