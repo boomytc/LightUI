@@ -1,0 +1,42 @@
+{
+  "slug": "transient-stage",
+  "category": "craft",
+  "title": "瞬态留白舞台",
+  "titleEn": "Transient stage",
+  "eyebrow": "借留白 · 不常驻",
+  "eyebrowEn": "Borrow whitespace · Return to calm",
+  "summary": "情感反馈借用既有留白，不推开布局、不常驻成背景；分层错时入场、边界软裁切、连切即抢占，约 2 秒后归还净空，降动效时直返语义。",
+  "summaryEn": "Expressive state-change feedback borrows existing negative space without shifting layout or lingering as decoration: staggered layers enter behind a soft mask, rapid switches preempt immediately, calm returns after ~2 s, and reduced motion resolves directly to semantic state.",
+  "asks": "状态切换的情感反馈，该常驻装饰、弹窗打断，还是借留白分层瞬现后归还净空？",
+  "asksEn": "Should expressive state-change feedback persist as decoration, interrupt with a toast, or borrow negative space transiently and return to calm?",
+  "links": [
+    {
+      "slug": "notify-taxonomy",
+      "rel": "contrast",
+      "when": "情感瞬态反馈是语境余韵，不是必须读完的结果通知条",
+      "whenEn": "ephemeral ambient feedback is contextual resonance, not an interrupting result toast"
+    },
+    {
+      "slug": "border-beam",
+      "rel": "contrast",
+      "when": "留白瞬态舞台按事件触发并归零，不是常驻循环的边框高光",
+      "whenEn": "a transient stage triggers per event and returns to zero, not a looping border highlight"
+    },
+    {
+      "slug": "container-morph",
+      "rel": "contrast",
+      "when": "借用既有留白演出不改变容器盒模型，不是容器按轴变形",
+      "whenEn": "borrowing existing negative space keeps the container box static rather than morphing its axes"
+    },
+    {
+      "slug": "carousel-taxonomy",
+      "rel": "contrast",
+      "when": "状态切换触发的是瞬态氛围舞台，不是把内容画布切到下一屏",
+      "whenEn": "a state switch plays a transient ambient stage rather than paging the content canvas"
+    }
+  ],
+  "status": "active",
+  "created": "2026-12-23",
+  "updated": "2026-12-23",
+  "tags": ["motion", "ambient", "containment", "rtl"]
+}

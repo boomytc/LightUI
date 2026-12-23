@@ -381,6 +381,16 @@ QUERY_SHOTS: dict[str, list[tuple[dict[str, str], str]]] = {
     "touch-context": [
         ({"id": ident}, f"{ident}.png") for ident in ("c1", "c2", "c3")
     ],
+    "transient-stage": [
+        ({"locale": "ja", "t": "0.45", "payload": "scenic", "mode": "right"}, "scenic-ja.png"),
+        ({"locale": "ar", "t": "0.45", "payload": "scenic", "mode": "right"}, "scenic-ar-rtl.png"),
+        ({"locale": "en", "t": "1", "payload": "scenic", "mode": "right"}, "settled.png"),
+        ({"locale": "ja", "t": "0.45", "payload": "product", "mode": "right"}, "product-ja.png"),
+        (
+            {"locale": "ja", "t": "0.45", "payload": "scenic", "mode": "wrong", "wrong": "persist"},
+            "wrong-persist.png",
+        ),
+    ],
     "wheel-picker": [
         ({"hour": hour, "minute": minute}, f"{hour}-{minute}.png")
         for hour, minute in (("8", "30"), ("0", "0"), ("23", "59"))

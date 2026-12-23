@@ -1,0 +1,502 @@
+/* Transient Stage — scoped strictly under .tstg-* */
+
+.tstg-compare {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .tstg-compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tstg-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tstg-well {
+  position: relative;
+  margin-top: 0.95rem;
+  padding: 1.25rem 1.1rem 1.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.tstg-well[data-tone="right"] {
+  background:
+    radial-gradient(ellipse 82% 68% at 50% 0%, var(--color-intent-soft), transparent 72%),
+    var(--color-surface);
+}
+
+.tstg-well[data-tone="wrong"] {
+  background:
+    radial-gradient(ellipse 82% 68% at 50% 0%, var(--color-wrong-soft), transparent 72%),
+    var(--color-surface);
+}
+
+/* StageView fixture shell — always keeps popover in normal document flow */
+.tstg-stage-fixture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100%, 348px);
+  min-width: 0;
+}
+
+/* Compact popover menu card (normal document flow, fixed geometry across phases/locales) */
+.tstg-menu {
+  --tstg-tint-far: color-mix(in oklab, var(--color-fg) 10%, var(--color-surface));
+  --tstg-tint-mid: color-mix(in oklab, var(--color-fg) 20%, var(--color-surface));
+  --tstg-tint-near: color-mix(in oklab, var(--color-fg) 32%, var(--color-surface));
+  --tstg-tint-line: color-mix(in oklab, var(--color-fg) 22%, transparent);
+  --tstg-tint-accent: var(--color-accent);
+  --tstg-tint-particle: color-mix(in oklab, var(--color-accent) 72%, var(--color-surface));
+  --tstg-tint-glow: color-mix(in oklab, var(--color-accent) 14%, transparent);
+
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 336px);
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-menu);
+  color: var(--color-fg);
+  overflow: hidden;
+  text-align: start;
+}
+
+/* Locale-scoped restrained architectural drafting palettes (light mode) */
+.tstg-menu[data-scene-locale="ja"][data-payload="scenic"] {
+  --tstg-tint-far: color-mix(in oklab, #5a6d8c 22%, var(--color-surface));
+  --tstg-tint-mid: color-mix(in oklab, #3c4d69 34%, var(--color-surface));
+  --tstg-tint-near: color-mix(in oklab, #2a3447 46%, var(--color-surface));
+  --tstg-tint-accent: #c95a74;
+  --tstg-tint-particle: #de7a93;
+  --tstg-tint-glow: color-mix(in oklab, #de7a93 18%, transparent);
+}
+
+.tstg-menu[data-scene-locale="zh"][data-payload="scenic"] {
+  --tstg-tint-far: color-mix(in oklab, #53716c 22%, var(--color-surface));
+  --tstg-tint-mid: color-mix(in oklab, #38524e 34%, var(--color-surface));
+  --tstg-tint-near: color-mix(in oklab, #253835 46%, var(--color-surface));
+  --tstg-tint-accent: #c4573d;
+  --tstg-tint-particle: #d9823b;
+  --tstg-tint-glow: color-mix(in oklab, #d9823b 18%, transparent);
+}
+
+.tstg-menu[data-scene-locale="en"][data-payload="scenic"] {
+  --tstg-tint-far: color-mix(in oklab, #5e6b7c 22%, var(--color-surface));
+  --tstg-tint-mid: color-mix(in oklab, #414d5e 34%, var(--color-surface));
+  --tstg-tint-near: color-mix(in oklab, #2c3440 46%, var(--color-surface));
+  --tstg-tint-accent: #c68a1a;
+  --tstg-tint-particle: #d8a63c;
+  --tstg-tint-glow: color-mix(in oklab, #d8a63c 16%, transparent);
+}
+
+.tstg-menu[data-scene-locale="ar"][data-payload="scenic"] {
+  --tstg-tint-far: color-mix(in oklab, #8a7357 22%, var(--color-surface));
+  --tstg-tint-mid: color-mix(in oklab, #69543c 34%, var(--color-surface));
+  --tstg-tint-near: color-mix(in oklab, #493a29 46%, var(--color-surface));
+  --tstg-tint-accent: #3d63b8;
+  --tstg-tint-particle: #c89643;
+  --tstg-tint-glow: color-mix(in oklab, #c89643 18%, transparent);
+}
+
+/* Dark mode tuning — luminous architectural silhouettes against dark surface */
+.dark .tstg-menu {
+  --tstg-tint-far: color-mix(in oklab, var(--color-fg) 14%, var(--color-surface));
+  --tstg-tint-mid: color-mix(in oklab, var(--color-fg) 26%, var(--color-surface));
+  --tstg-tint-near: color-mix(in oklab, var(--color-fg) 40%, var(--color-surface));
+  --tstg-tint-line: color-mix(in oklab, var(--color-fg) 24%, transparent);
+  --tstg-tint-accent: var(--color-accent);
+  --tstg-tint-particle: color-mix(in oklab, var(--color-accent) 82%, #ffffff);
+  --tstg-tint-glow: color-mix(in oklab, var(--color-accent) 22%, transparent);
+}
+
+.dark .tstg-menu[data-scene-locale="ja"][data-payload="scenic"] {
+  --tstg-tint-far: color-mix(in oklab, #89a0c7 22%, var(--color-surface));
+  --tstg-tint-mid: color-mix(in oklab, #a8bce0 34%, var(--color-surface));
+  --tstg-tint-near: color-mix(in oklab, #cad8f2 46%, var(--color-surface));
+  --tstg-tint-accent: #f08da4;
+  --tstg-tint-particle: #f7b0c1;
+  --tstg-tint-glow: color-mix(in oklab, #f08da4 22%, transparent);
+}
+
+.dark .tstg-menu[data-scene-locale="zh"][data-payload="scenic"] {
+  --tstg-tint-far: color-mix(in oklab, #7fa8a1 22%, var(--color-surface));
+  --tstg-tint-mid: color-mix(in oklab, #9ec4bd 34%, var(--color-surface));
+  --tstg-tint-near: color-mix(in oklab, #c2dfd9 46%, var(--color-surface));
+  --tstg-tint-accent: #eb8467;
+  --tstg-tint-particle: #f2b16b;
+  --tstg-tint-glow: color-mix(in oklab, #f2b16b 22%, transparent);
+}
+
+.dark .tstg-menu[data-scene-locale="en"][data-payload="scenic"] {
+  --tstg-tint-far: color-mix(in oklab, #8a9bb0 22%, var(--color-surface));
+  --tstg-tint-mid: color-mix(in oklab, #a9b8cc 34%, var(--color-surface));
+  --tstg-tint-near: color-mix(in oklab, #cbd6e6 46%, var(--color-surface));
+  --tstg-tint-accent: #eab949;
+  --tstg-tint-particle: #f5d178;
+  --tstg-tint-glow: color-mix(in oklab, #eab949 20%, transparent);
+}
+
+.dark .tstg-menu[data-scene-locale="ar"][data-payload="scenic"] {
+  --tstg-tint-far: color-mix(in oklab, #b89f7d 22%, var(--color-surface));
+  --tstg-tint-mid: color-mix(in oklab, #cfb999 34%, var(--color-surface));
+  --tstg-tint-near: color-mix(in oklab, #e6d5bc 46%, var(--color-surface));
+  --tstg-tint-accent: #82a4f5;
+  --tstg-tint-particle: #e8be6b;
+  --tstg-tint-glow: color-mix(in oklab, #e8be6b 22%, transparent);
+}
+
+/* Top section: structured nav links on inline-start + transient stage in inline-end negative space */
+.tstg-menu-top {
+  position: relative;
+  min-height: 132px;
+  padding-block: 12px;
+  padding-inline: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  overflow: hidden;
+}
+
+/* Stage slot sits in inline-end negative space using CSS logical properties */
+.tstg-stage-slot {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 62%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Wrong mode: hardcoded physical right: 0 ignores RTL and collides over Arabic nav labels */
+.tstg-stage-slot.is-broken-rtl {
+  inset-inline-end: auto;
+  left: auto;
+  right: 0;
+  z-index: 2;
+}
+
+/* Wrong mode: persist stays behind nav links across the header and erodes contrast */
+.tstg-stage-slot.is-persisting {
+  width: 100%;
+  z-index: 0;
+  background: color-mix(in oklab, var(--tstg-tint-far) 30%, transparent);
+}
+
+.tstg-stage-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Nav link column stays pinned to inline-start with fixed min-inline-size (zero layout shift) */
+.tstg-nav-list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-width: 54%;
+}
+
+.tstg-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding-block: 6px;
+  padding-inline-start: 8px;
+  padding-inline-end: 10px;
+  border-radius: var(--radius-sm);
+  color: var(--color-fg);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  width: fit-content;
+  min-inline-size: 118px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.tstg-nav-item:hover {
+  background: color-mix(in oklab, var(--color-fg) 5%, transparent);
+}
+
+.tstg-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-fg-muted);
+}
+
+.tstg-nav-label {
+  display: inline-block;
+  min-inline-size: 74px;
+  white-space: nowrap;
+  text-align: start;
+  transition: opacity 140ms ease;
+}
+
+/* Divider band hosting the soft-masked gliding vehicle / brand accent sweep */
+.tstg-divider-track {
+  position: relative;
+  height: 18px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tstg-divider-line {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--color-border);
+  transform: translateY(-50%);
+}
+
+.tstg-divider-svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 18px;
+  pointer-events: none;
+}
+
+/* Bottom preferences section */
+.tstg-menu-prefs {
+  padding-block: 10px 12px;
+  padding-inline: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: color-mix(in oklab, var(--color-surface-2) 60%, var(--color-surface));
+}
+
+.tstg-pref-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  min-height: 26px;
+  font-size: 12px;
+  color: var(--color-fg-muted);
+}
+
+.tstg-pref-label {
+  white-space: nowrap;
+  min-inline-size: 54px;
+  text-align: start;
+}
+
+.tstg-pref-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tstg-lang-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.tstg-lang-pill {
+  border: 0;
+  background: transparent;
+  color: var(--color-fg-muted);
+  border-radius: 999px;
+  padding: 3px 7px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.tstg-lang-pill:hover {
+  color: var(--color-fg);
+}
+
+.tstg-lang-pill[aria-pressed="true"] {
+  background: var(--color-fg);
+  color: var(--color-surface);
+}
+
+@media (max-width: 440px) {
+  .tstg-menu-prefs {
+    padding-inline: 12px;
+  }
+
+  .tstg-lang-pill {
+    padding: 3px 6px;
+    font-size: 10.5px;
+  }
+}
+
+/* Phase telemetry badge beneath the menu card */
+.tstg-phase-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-muted);
+  white-space: nowrap;
+}
+
+.tstg-phase-badge[data-tone="right"] {
+  border-color: color-mix(in oklab, var(--color-intent) 28%, var(--color-border));
+}
+
+.tstg-phase-badge[data-tone="wrong"] {
+  border-color: color-mix(in oklab, var(--color-wrong) 30%, var(--color-border));
+}
+
+.tstg-phase-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-fg-subtle);
+  flex-shrink: 0;
+}
+
+.tstg-phase-dot[data-active="true"] {
+  background: var(--color-intent);
+}
+
+.tstg-phase-dot[data-warn="true"] {
+  background: var(--color-wrong);
+}
+
+/* Telemetry micro progress bar inside well */
+.tstg-timeline-strip {
+  width: min(100%, 336px);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tstg-timeline-track {
+  position: relative;
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-fg) 9%, transparent);
+  overflow: hidden;
+}
+
+.tstg-timeline-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-intent);
+  transform-origin: left center;
+}
+
+.tstg-timeline-fill[data-tone="wrong"] {
+  background: var(--color-wrong);
+}
+
+.tstg-timeline-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.65625rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-fg-subtle);
+  white-space: nowrap;
+}
+
+.tstg-timeline-meta > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Playground control panel grid */
+.tstg-controls {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .tstg-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1120px) {
+  .tstg-controls {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.tstg-control-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: 0.7rem 0.85rem;
+  min-width: 0;
+}
+
+.tstg-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

@@ -11,7 +11,7 @@
   <a href="https://vitejs.dev"><img src="https://img.shields.io/badge/Vite-8.2-646CFF?logo=vite&logoColor=white&style=flat-square" alt="Vite" /></a>
   <a href="https://tailwindcss.com"><img src="https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?logo=tailwindcss&logoColor=white&style=flat-square" alt="Tailwind CSS" /></a>
   <!-- catalog:badge -->
-  <a href="docs/catalog.md"><img src="https://img.shields.io/badge/Studies-58_(56_Active_%C2%B7_2_Draft)-10B981?style=flat-square" alt="Studies" /></a>
+  <a href="docs/catalog.md"><img src="https://img.shields.io/badge/Studies-59_(57_Active_%C2%B7_2_Draft)-10B981?style=flat-square" alt="Studies" /></a>
   <!-- /catalog:badge -->
   <a href="package.json"><img src="https://img.shields.io/badge/Node-%3E%3D20-339933?logo=node.js&logoColor=white&style=flat-square" alt="Node" /></a>
 </p>
@@ -47,7 +47,7 @@ LightUI 是一个专注于 **「先回答问题，再决定交互机器与外观
 ## 🧩 精选专题与分类学 (Featured Studies)
 
 <!-- catalog:featured -->
-LightUI 目前收录了 **58 个经过深思与实战检验的交互课题**（56 个 Active，2 个 Draft）（完整列表见 [docs/catalog.md](docs/catalog.md)）：
+LightUI 目前收录了 **59 个经过深思与实战检验的交互课题**（57 个 Active，2 个 Draft）（完整列表见 [docs/catalog.md](docs/catalog.md)）：
 
 下表按每个 `study.json` 的 `category` 与 `summary` 生成。改课题后运行 `make catalog`，不要手改表。
 
@@ -133,6 +133,7 @@ LightUI 目前收录了 **58 个经过深思与实战检验的交互课题**（5
 | **[overflow-trace](studies/overflow-trace/)** 溢出定位 | 横向溢出先测越界元素。隐藏滚动条不会修好宽度、收缩和断行约束。 |
 | **[path-morph](studies/path-morph/)** 路径变形 | 矢量路径变形。2D Procrustes 相似分解求解旋转与缩放，极坐标插值杜绝弦长塌陷，角点锚定保证静止态保真。 |
 | **[sandbox-bridge](studies/sandbox-bridge/)** 沙盒桥 | 宿主按固定字段顺序接住沙盒流：样式没写完前只留占位，高度只采用沙盒报上来且被钳制的数字，回传只放行校验过的 sendPrompt 与 openLink。 |
+| **[transient-stage](studies/transient-stage/)** 瞬态留白舞台 | 情感反馈借用既有留白，不推开布局、不常驻成背景；分层错时入场、边界软裁切、连切即抢占，约 2 秒后归还净空，降动效时直返语义。 |
 <!-- /catalog:featured -->
 
 ---
@@ -182,7 +183,7 @@ LightUI/
 │   └── genui/                #   🧩 生成式 UI 组件、注册表与 v0 契约
 ├── shared/                   # 🧰 跨课题与 Lab 共享原语
 │   └── study-kit/            #   课题独立运行壳层、语种、动效降级与类名工具
-├── studies/                  # 🧪 58 个独立的交互研究课题目录
+├── studies/                  # 🧪 59 个独立的交互研究课题目录
 │   ├── intent-cascade/
 │   ├── path-morph/
 │   ├── confirm-taxonomy/

@@ -8,6 +8,7 @@ Category chips read `category` on each study. Do not keep a second registry.
 
 | Slug | Category | Idea | Status | Created | Updated |
 | --- | --- | --- | --- | --- | --- |
+| [transient-stage](../studies/transient-stage/) | craft | 情感反馈借用既有留白，不推开布局、不常驻成背景；分层错时入场、边界软裁切、连切即抢占，约 2 秒后归还净空，降动效时直返语义。 | active | 2026-12-23 | 2026-12-23 |
 | [event-timeline](../studies/event-timeline/) | feedback | 时间轴记录何时发生了什么；播放只控制展示，不代表业务进度。日期、节点和最新标记各司其职。 | active | 2026-10-21 | 2026-10-21 |
 | [overflow-trace](../studies/overflow-trace/) | craft | 横向溢出先测越界元素。隐藏滚动条不会修好宽度、收缩和断行约束。 | active | 2026-10-21 | 2026-10-21 |
 | [align-craft](../studies/align-craft/) | craft | 对齐不是看起来正。先问对齐的是文字基线、画面焦点、数位还是盒子。间距用 gap，贴边用帽高，定位用 inset，金额用等宽，列表用两端扫读。 | active | 2026-08-23 | 2026-10-21 |
@@ -71,6 +72,7 @@ Category chips read `category` on each study. Do not keep a second registry.
 
 Each study answers one question (`asks`). Edges live on the study as `links`.
 
+- **瞬态留白舞台** (`transient-stage`) — 状态切换的情感反馈，该常驻装饰、弹窗打断，还是借留白分层瞬现后归还净空？
 - **事件时间轴** (`event-timeline`) — 这一条线记录历史事件，还是表示任务完成步骤？
 - **溢出定位** (`overflow-trace`) — 是谁越过容器边界，隐藏还是修好约束？
 - **对齐** (`align-craft`) — 对齐的是基线、焦点、数位，还是盒子？
@@ -132,6 +134,10 @@ Each study answers one question (`asks`). Edges live on the study as `links`.
 
 ## Edges
 
+- `transient-stage` contrast `notify-taxonomy` — 情感瞬态反馈是语境余韵，不是必须读完的结果通知条
+- `transient-stage` contrast `border-beam` — 留白瞬态舞台按事件触发并归零，不是常驻循环的边框高光
+- `transient-stage` contrast `container-morph` — 借用既有留白演出不改变容器盒模型，不是容器按轴变形
+- `transient-stage` contrast `carousel-taxonomy` — 状态切换触发的是瞬态氛围舞台，不是把内容画布切到下一屏
 - `event-timeline` contrast `progress-taxonomy` — 日期事件不是完成步骤
 - `event-timeline` contrast `page-append` — 播放已有节点不是加载下一页
 - `overflow-trace` after `layout-taxonomy` — 边界修好后再决定页面骨架
